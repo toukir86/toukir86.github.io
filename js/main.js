@@ -119,7 +119,7 @@ const publicationData = [
     {
         "title": "Trends, patterns, determinants and socio-economic inequality of high-risk fertility behavior (HRFB) among Bangladeshi women: Evidence from Bangladesh Demographic and Health Surveys",
         "authors": "Raisha Binte Islam, Ahmed Jubayer, Syed Toukir Ahmed Noor",
-        "authorship": "unclassified",
+        "authorship": "co-author",
         "journal": "PLOS One",
         "year": 2026,
         "doi": "10.1371/journal.pone.0356299",
@@ -128,7 +128,7 @@ const publicationData = [
     {
         "title": "Trends, patterns, determinants and socio-economic inequality of high-risk fertility behaviour (HRFB) among Bangladeshi women: evidence from Bangladesh Demographic Health Survey",
         "authors": "Raisha Binte Islam, Syed Toukir Ahmed Noor",
-        "authorship": "unclassified",
+        "authorship": "co-author",
         "journal": "",
         "year": 2026,
         "doi": "10.64898/2026.08.04.26359654",
@@ -137,7 +137,7 @@ const publicationData = [
     {
         "title": "Prevalence and determinants of premature or early menopause: a pooled analysis of 716 648 women from 44 low- and middle-income countries",
         "authors": "Raisha Binte Islam, Syed Toukir Ahmed Noor, Somaya Mostarin, Sourav Roy, Lubna Hossain, Anisuddin Ahmed, Abu Sayeed",
-        "authorship": "unclassified",
+        "authorship": "co-author",
         "journal": "BMJ Global Health",
         "year": 2026,
         "doi": "10.1136/bmjgh-2026-023742",
@@ -146,7 +146,7 @@ const publicationData = [
     {
         "title": "Sexual and Reproductive Health Education Through a Mobile App-Based Approach Among Bangladeshi Adolescents: Findings from a Pilot Study (Preprint)",
         "authors": "Tanvir Hayder, Raisha Binte Islam, Md Refat Uz Zaman Sajib, Kamrul Hasan, Mushfika Binta Latif, Soaiba Zannat, Monon Kanti Das, Md Faisal Kabir, Syed Toukir Ahmed Noor, Md Lutful Kader, Md. Akib Al-Zubayer, Saraban Tahura Ether, Sawkia Afroz, Abu Sayeed, Lubna Hossain, Md. Mehedi Hasan, Anisuddin Ahmed, Ahmed Ehsanur Rahman, Hassan Rushekh Mahmood",
-        "authorship": "unclassified",
+        "authorship": "co-author",
         "journal": "",
         "year": 2026,
         "doi": "10.2196/preprints.94447",
@@ -155,7 +155,7 @@ const publicationData = [
     {
         "title": "Prevalence and determinants of child malnutrition in Bangladesh: a comparative analysis of multilevel modeling",
         "authors": "Afroza Jannat Suchana, Syed Toukir Ahmed Noor, Md. Rafil Tazir Shah, Ahmad Kabir, Mohammad Romel Bhuia",
-        "authorship": "unclassified",
+        "authorship": "co-author",
         "journal": "BMC Pediatrics",
         "year": 2026,
         "doi": "10.1186/s12887-026-06526-x",
@@ -164,7 +164,7 @@ const publicationData = [
     {
         "title": "Association between Ambient Temperature and Common Mental Health Symptoms among Reproductive-Aged Women in Bangladesh: A Nationally Representative Study Using GPS-Linked Climate Data",
         "authors": "Syed Toukir Ahmed Noor, Samin Yeasar, Raisha Binte Islam",
-        "authorship": "unclassified",
+        "authorship": "first-author",
         "journal": "",
         "year": 2026,
         "doi": "10.2139/ssrn.6976615",
@@ -173,7 +173,7 @@ const publicationData = [
     {
         "title": "Trends And Socioeconomic Inequality in Maternal and Child Health Service Coverage in Bangladesh, 1993–2022",
         "authors": "Md. Mayin uddin Hasan, Syed Toukir Ahmed Noor, Saifur R. Chowdhury, Mohiuddin Ahsanul Kabir Chowdhury, Tuhin Biswas",
-        "authorship": "unclassified",
+        "authorship": "co-author",
         "journal": "",
         "year": 2026,
         "doi": "10.2139/ssrn.7497812",
@@ -182,7 +182,7 @@ const publicationData = [
     {
         "title": "Sex‐Specific Determinants of Noncommunicable Diseases Among Respondents From Wealthier Households in Bangladesh",
         "authors": "Sourav Roy, Raisha Binte Islam, Syed Toukir Ahmed Noor, Shuvongkar Sarkar, Md. Ismail Hossain",
-        "authorship": "unclassified",
+        "authorship": "co-author",
         "journal": "Public Health Challenges",
         "year": 2026,
         "doi": "10.1002/puh2.70461",
@@ -191,7 +191,7 @@ const publicationData = [
     {
         "title": "Who is left behind and where: Spatial inequalities in healthcare access among women in Bangladesh",
         "authors": "Syed Toukir Ahmed Noor, Raisha Binte Islam, Md. Shihab Mostafa, Shorful Alam, Abdullah Al Islam",
-        "authorship": "unclassified",
+        "authorship": "first-author",
         "journal": "BMC Public Health",
         "year": 2026,
         "doi": "10.1186/s12889-026-30438-1",
@@ -434,7 +434,7 @@ const publicationData = [
     {
         "title": "National and Subnational Level Estimates of Maternal Delivery at Home and Their Predictors in Bangladesh: Evidence from Population-Based Survey 2012-2022",
         "authors": "Raisha Binte Islam, Md. Lutful Kader, Somaya Mostarin, Mushfika Binta Latif, Amina Anjum, Syed Toukir Ahmed Noor",
-        "authorship": "unclassified",
+        "authorship": "co-author",
         "journal": "",
         "year": 2025,
         "doi": "10.1101/2025.07.05.25330941",
@@ -443,7 +443,7 @@ const publicationData = [
     {
         "title": "Prevalence, Determinants, and Care-Seeking Behaviour for Major Depressive Disorder in the Lesotho Population: A Multilevel Analysis from the Lesotho Demographic and Health Survey 2023-24",
         "authors": "Noor, S.T.A., Siddique, S., Yeasar, S., Das, O., Tanvir, S.-U.-A., Islam, R.B.",
-        "authorship": "unclassified",
+        "authorship": "first-author",
         "journal": "Research Square",
         "year": 2025,
         "doi": "10.21203/rs.3.rs-6945317/v1",
@@ -533,7 +533,7 @@ const publicationData = [
     {
         "title": "Prevalence of Stunting and Associated Factors among under-5 children in Bangladesh: An Application of Multilevel Mixed-effects Logistic Regression Model.",
         "authors": "Syed Toukir Ahmed Noor",
-        "authorship": "unclassified",
+        "authorship": "first-author",
         "journal": "Unpublished",
         "year": 2022,
         "doi": "10.13140/rg.2.2.14643.71208",

@@ -454,18 +454,24 @@
                     <a href="https://orcid.org/0000-0001-5111-7055" target="_blank">0000-0001-5111-7055</a>
                 </div>
             </div>
-            <form class="contact-form" id="contactForm">
+            <form class="contact-form" id="contactForm"
+                  action="https://formsubmit.co/syedtoukir86@gmail.com" method="POST">
+                <input type="hidden" name="_template" value="table">
                 <div class="form-group">
-                    <input type="text" placeholder="Your Name" required>
+                    <input type="text" name="name" placeholder="Your Name"
+                           aria-label="Your Name" autocomplete="name" required>
                 </div>
                 <div class="form-group">
-                    <input type="email" placeholder="Your Email" required>
+                    <input type="email" name="email" placeholder="Your Email"
+                           aria-label="Your Email" autocomplete="email" required>
                 </div>
                 <div class="form-group">
-                    <input type="text" placeholder="Subject" required>
+                    <input type="text" name="_subject" placeholder="Subject"
+                           aria-label="Subject" required>
                 </div>
                 <div class="form-group">
-                    <textarea placeholder="Your Message" rows="5" required></textarea>
+                    <textarea name="message" placeholder="Your Message"
+                              aria-label="Your Message" rows="5" required></textarea>
                 </div>
                 <button type="submit" class="btn-submit">Send Message &rarr;</button>
             </form>

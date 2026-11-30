@@ -607,6 +607,14 @@ function displayFilteredPublications(filtered) {
 
     publicationsList.innerHTML = filtered.map(pub => createPublicationHTML(pub)).join('');
     attachPublicationAnimations();
+    refreshDimensionsBadges();
+}
+
+// Called after cards render and when the asynchronous Dimensions loader finishes.
+function refreshDimensionsBadges() {
+    if (typeof window.__dimensions_embed?.addBadges === 'function') {
+        window.__dimensions_embed.addBadges();
+    }
 }
 
 function attachPublicationAnimations() {
@@ -634,6 +642,13 @@ function createPublicationHTML(pub) {
             <p class="pub-authors">${pub.authors}</p>
             <p class="pub-journal"><strong>${pub.journal}</strong></p>
             <p class="pub-doi">DOI: ${pub.doi}</p>
+            ${pub.doi ? `
+            <div class="pub-citations" style="margin: 0.75rem 0;">
+                <span class="__dimensions_badge_embed__"
+                      data-doi="${String(pub.doi).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}"
+                      data-style="small_circle"
+                      data-hide-zero-citations="false"></span>
+            </div>` : ''}
             <div class="pub-footer">
                 <span class="pub-badge ${badge.cls}">${badge.label}</span>
                 <a href="${pub.url}" target="_blank" class="pub-link">View Paper</a>

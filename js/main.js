@@ -643,7 +643,7 @@ function createPublicationHTML(pub) {
             <p class="pub-journal"><strong>${pub.journal}</strong></p>
             <p class="pub-doi">DOI: ${pub.doi}</p>
             ${pub.doi ? `
-            <div class="pub-citations" style="margin: 0.75rem 0;">
+            <div class="pub-citations" style="display: flex; justify-content: flex-end; margin: 0.75rem 0;">
                 <span class="__dimensions_badge_embed__"
                       data-doi="${String(pub.doi).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}"
                       data-style="small_circle"

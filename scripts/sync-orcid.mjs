@@ -12,6 +12,27 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp
 const doiKey = value => String(value || '').replace(/^https?:\/\/(dx\.)?doi\.org\//i, '').trim().toLowerCase();
 const titleKey = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const safeUrl = value => { try { const u = new URL(value); return ['http:', 'https:'].includes(u.protocol) ? u.href : ''; } catch { return ''; } };
+
+function inferAuthorship(authors) {
+  const text = String(authors || '').replace(/<[^>]*>/g, '')
+    .replace(/&(?:amp|#38);/gi, '&').normalize('NFKC');
+  // Match the full name and common surname/initials forms, never "Noor" alone.
+  const ownName = /\b(?:Syed\s+Toukir\s+Ahmed\s+Noor|Noor\s*,?\s*S\.?\s*T\.?\s*A\.?|S\.?\s*T\.?\s*A\.?\s+Noor)\b/i;
+  const match = ownName.exec(text);
+  if (!match) return 'unclassified';
+  return text.slice(0, match.index).replace(/[\s,;&]/g, '') === ''
+    ? 'first-author' : 'co-author';
+}
+let reclassified = 0;
+for (const pub of publications) {
+  if (pub.authorship && pub.authorship !== 'unclassified') continue;
+  const category = inferAuthorship(pub.authors);
+  if (category !== 'unclassified') {
+    pub.authorship = category;
+    reclassified++;
+  }
+}
+
 const clientId = process.env.ORCID_CLIENT_ID;
 const secret = process.env.ORCID_CLIENT_SECRET;
 if (!clientId || !secret) throw new Error('Set ORCID_CLIENT_ID and ORCID_CLIENT_SECRET in GitHub Actions secrets.');
@@ -57,18 +78,18 @@ for (const group of result.group) {
   const url = doi ? `https://doi.org/${doi}` : safeUrl(work.url?.value) || `https://orcid.org/${orcid}`;
   publications.push({
     title: escape(title), authors: escape(authors || 'Author information available through ORCID'),
-    authorship: 'unclassified', journal: escape(work['journal-title']?.value || ''),
+    authorship: inferAuthorship(authors), journal: escape(work['journal-title']?.value || ''),
     year: Number(work['publication-date']?.year?.value) || '', doi: escape(doi), url: escape(url)
   });
   if (doi) dois.add(doi);
   titles.add(titleKey(title));
   added++;
 }
-if (added) {
+if (added || reclassified) {
   publications.sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
   const replacement = 'const publicationData = ' + JSON.stringify(publications, null, 4) + ';\n\n';
   const updated = source.slice(0, start) + replacement + source.slice(end);
   new vm.Script(updated);
   await fs.writeFile(path, updated, 'utf8');
 }
-console.log(`Added ${added} new ORCID works; ${publications.length} total. Existing entries preserved.`);
+console.log(`Added ${added} new ORCID works; reclassified ${reclassified} existing works; ${publications.length} total.`);

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive sampling distribution simulator for learning statistics.">
+<title>Sampling Lab | Syed Toukir Ahmed Noor</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+main{max-width:920px;margin:auto;padding:3rem 1.25rem 4rem}
+.intro{margin:.75rem 0 1.5rem}
+.lab{background:white;border:1px solid var(--border);border-radius:16px;padding:clamp(1rem,4vw,2rem)}
+.controls{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}
+.controls label{display:grid;gap:.25rem;flex:1;min-width:9rem;font-weight:500}
+select,button{font:inherit;padding:.5rem .75rem;border:1px solid var(--border-mid);border-radius:8px}
+button{background:var(--navy);color:white;cursor:pointer;margin:.25rem .4rem .25rem 0}
+svg{width:100%;height:auto;display:block;margin:1rem 0 .25rem}
+#results{font-weight:500}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<a href="./">Back to portfolio</a>
+<h1>Sampling Lab</h1>
+<p class="intro">Draw repeated samples and see how sample size changes the distribution of the mean.</p>
+<section class="lab" aria-labelledby="experiment">
+<h2 id="experiment">Explore the central limit theorem</h2>
+<div class="controls">
+<label>Population<select id="population"><option value="exponential">Right-skewed (exponential)</option><option value="uniform">Uniform</option><option value="normal">Normal</option></select></label>
+<label>Observations per sample<select id="size"><option>1</option><option>5</option><option selected>30</option><option>100</option></select></label>
+<label>Number of samples<select id="count"><option>100</option><option selected>1000</option><option>5000</option></select></label>
+</div>
+<button id="run" type="button">Run simulation</button>
+<svg id="chart" viewBox="0 0 600 240" role="img" aria-labelledby="chart-title chart-description"><title id="chart-title">Histogram of simulated sample means</title><desc id="chart-description"></desc><g id="bars"></g></svg>
+<p id="results" role="status"></p>
+<p>Try the right-skewed population with 1 observation, then with 30. Compare the histogram shape and the spread of the sample means. The gold line marks the true population mean.</p>
+</section>
+</main>
+<script>
+const populations = {
+  exponential: { draw: () => -Math.log1p(-Math.random()), sd: 1 },
+  uniform: { draw: () => 2 * Math.random(), sd: 1 / Math.sqrt(3) },
+  normal: { draw: () => 1 + Math.sqrt(-2 * Math.log1p(-Math.random())) * Math.cos(2 * Math.PI * Math.random()), sd: 1 }
+};
+const chartDescription = document.getElementById('chart-description');
+const bars = document.getElementById('bars');
+const results = document.getElementById('results');
+function addShape(type, attributes, label) {
+  const shape = document.createElementNS('http://www.w3.org/2000/svg', type);
+  for (const [key, value] of Object.entries(attributes)) shape.setAttribute(key, value);
+  if (label !== undefined) shape.textContent = label;
+  bars.append(shape);
+}
+function simulate() {
+  const population = populations[document.getElementById('population').value];
+  const size = Number(document.getElementById('size').value);
+  const count = Number(document.getElementById('count').value);
+  const means = Array.from({length: count}, () => {
+    let sum = 0;
+    for (let i = 0; i < size; i++) sum += population.draw();
+    return sum / size;
+  });
+  const average = means.reduce((sum, mean) => sum + mean, 0) / count;
+  const simulatedSE = Math.sqrt(means.reduce((sum, mean) => sum + (mean - average) ** 2, 0) / (count - 1));
+  const expectedSE = population.sd / Math.sqrt(size);
+  const lower = Math.min(...means, 1 - 4 * expectedSE);
+  const upper = Math.max(...means, 1 + 4 * expectedSE);
+  const bins = Array(28).fill(0);
+  for (const mean of means) {
+    const index = Math.floor((mean - lower) / (upper - lower) * bins.length);
+    bins[Math.min(index, bins.length - 1)]++;
+  }
+  bars.replaceChildren();
+  const peak = Math.max(...bins);
+  const width = 520 / bins.length;
+  bins.forEach((frequency, index) => {
+    const height = 165 * frequency / peak;
+    addShape('rect', {x: 40 + index * width, y: 190 - height, width: width - 1, height, fill: '#285675'});
+  });
+  const center = 40 + 520 * (1 - lower) / (upper - lower);
+  addShape('line', {x1: center, x2: center, y1: 18, y2: 190, stroke: '#ac7617', 'stroke-width': 3});
+  addShape('line', {x1: 40, x2: 560, y1: 190, y2: 190, stroke: '#718096'});
+  for (const [x, label] of [[40, lower.toFixed(2)], [center, '1'], [560, upper.toFixed(2)]]) {
+    addShape('text', {x, y: 210, 'text-anchor': 'middle', 'font-size': 15}, label);
+  }
+  addShape('text', {x: 300, y: 234, 'text-anchor': 'middle', 'font-size': 15}, 'Sample mean');
+  const summary = 'Mean of sample means ' + average.toFixed(3) + ' · Simulated standard error ' + simulatedSE.toFixed(3) + ' · Theoretical standard error ' + expectedSE.toFixed(3);
+  results.textContent = summary;
+  chartDescription.textContent = count + ' repeated samples of ' + size + ' observations. ' + summary;
+}
+document.getElementById('run').addEventListener('click', simulate);
+simulate();
+</script>
+</body>
+</html>

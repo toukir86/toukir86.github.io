@@ -579,19 +579,19 @@ p { color: var(--slate); }
 }
 
 .education-timeline .timeline-marker {
-    background-image: url('assets/SUST logo.png');
+    background-image: url('../assets/SUST logo.png');
 }
 
 .experience-timeline .timeline-item.icddrb .timeline-marker {
-    background-image: url('assets/icddrb-Logo-Vector.svg-.png');
+    background-image: url('../assets/icddrb-Logo-Vector.svg-.png');
 }
 
 .experience-timeline .timeline-item.sust .timeline-marker {
-    background-image: url('assets/SUST logo.png');
+    background-image: url('../assets/SUST logo.png');
 }
 
 .experience-timeline .timeline-item.staffasia .timeline-marker {
-    background-image: url('assets/staff-asia-logo-2.png');
+    background-image: url('../assets/staff-asia-logo-2.png');
 }
 
 .timeline-content h3 {
@@ -1473,6 +1473,12 @@ p { color: var(--slate); }
     .hero-stats .container { grid-template-columns: repeat(4, 1fr); }
 }
 
+@media (max-width: 1024px) {
+    .hamburger { display: flex; }
+    .nav-menu { display: none; position: absolute; top: 64px; left: 0; width: 100%; background: var(--navy); flex-direction: column; padding: 1rem; max-height: calc(100vh - 64px); overflow: auto; }
+    .nav-menu.active { display: flex; }
+    .nav-link { display: block; text-align: center; }
+}
 @media (max-width: 768px) {
     .hamburger { display: flex; }
 
@@ -1536,4 +1542,19 @@ p { color: var(--slate); }
     .about-highlights { grid-template-columns: 1fr; }
     .highlight-item { border-right: none; border-bottom: 1px solid var(--border); }
     .highlight-item:last-child { border-bottom: none; }
+}
+
+.hamburger { background: transparent; border: 0; padding: 10px; }
+section[id] { scroll-margin-top: 64px; }
+.publication-metrics { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .65rem; }
+.publication-metrics button { font: 500 .9rem 'DM Sans',sans-serif; background: var(--cream); color: var(--navy); border: 1px solid var(--border); border-radius: 12px; padding: 1rem .35rem; cursor: pointer; }
+.publication-metrics strong { display: block; font: 600 1.8rem 'Playfair Display',serif; margin-bottom: .35rem; }
+.publication-metrics button:hover { border-color: var(--gold); }
+.publication-metrics button[aria-pressed="true"] { background: var(--navy); color: white; }
+.publication-metrics button[aria-pressed="true"] strong { color: var(--gold-light); }
+.metrics-note, #publication-status { font-size: .88rem; margin: .8rem 0 1.25rem; }
+.publications-controls { margin-bottom: .6rem; }
+@media (max-width: 680px) {
+    .publication-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .publication-metrics .citation-sort { grid-column: 1/-1; }
 }

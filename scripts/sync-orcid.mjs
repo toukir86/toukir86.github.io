@@ -73,6 +73,12 @@ for (const group of result.group) {
   const doi = doiKey(ids.find(id => id['external-id-type']?.toLowerCase() === 'doi' && id['external-id-relationship'] === 'self')?.['external-id-value']);
   if ((doi && dois.has(doi)) || titles.has(titleKey(title))) continue;
   const work = await read(`work/${summary['put-code']}`);
+  const venue = work['journal-title']?.value || '';
+  if (/pre.?print|unpublished|working.paper|posted.content/i.test(work.type || summary.type || '') ||
+      /pre.?print|unpublished|research square|ssrn|medrxiv|biorxiv|arxiv/i.test(venue) ||
+      /\b(pre-?print|unpublished)\b/i.test(title) ||
+      /^10\.(64898|1101|21203|13140)\/|^10\.2139\/ssrn|^10\.2196\/preprints/i.test(doi)) continue;
+  if (!venue.trim() && !['book', 'book-chapter', 'conference-paper'].includes(work.type)) continue;
   const contributors = work.contributors?.contributor || [];
   const authors = contributors.map(c => c['credit-name']?.value).filter(Boolean).join(', ');
   const url = doi ? `https://doi.org/${doi}` : safeUrl(work.url?.value) || `https://orcid.org/${orcid}`;

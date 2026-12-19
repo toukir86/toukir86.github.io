@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StatFun Tool | Syed Toukir Ahmed Noor</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+header{background:var(--navy);padding:2rem 0 3rem;color:white;border-bottom:3px solid var(--gold)}
+header a{color:var(--gold-light)}h1{color:white;margin-top:1.2rem}header p{color:#d8e2ed}
+main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:2rem;margin:2rem auto}
+nav{display:flex;flex-direction:column;gap:.35rem}button,nav a,input,select,textarea{font:inherit;border:1px solid var(--border-mid);border-radius:9px;padding:.6rem .85rem;color:var(--navy);background:white}
+button,nav a{cursor:pointer;text-align:left;text-decoration:none;font-weight:500}
+button:hover,nav a:hover{border-color:var(--gold)}
+button[aria-pressed=true],form button{background:var(--navy);color:white}
+section{background:white;border:1px solid var(--border);border-radius:16px;padding:clamp(1rem,4vw,2rem);min-width:0}
+label{display:grid;gap:.25rem;font-weight:500;margin:.8rem 0}
+input,select,textarea{width:100%;min-width:0}textarea{resize:vertical}
+output{display:block;font-weight:500;margin:1rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
+canvas{width:100%;height:260px}canvas[hidden]{display:none}
+#hint{margin-top:.5rem}#download{font-size:.9rem}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:1rem}nav{display:grid;grid-template-columns:1fr 1fr}nav>*{font-size:.88rem}}
+</style>
+</head>
+<body>
+<header><div class="container"><a href="./#awards">Back to portfolio</a><h1>StatFun Tool</h1><p>Explore data, run experiments and practise statistics.</p></div></header>
+<main class="container">
+<nav aria-label="Statistical tools" id="tools"><a href="sampling-lab.html">Sampling Lab</a></nav>
+<section><h2 id="title"></h2><p id="hint"></p>
+<form id="form"><div id="fields"></div><button id="run">Calculate</button></form>
+<output id="result" aria-live="polite"></output>
+<canvas hidden id="plot" width="1200" height="520" aria-label="Data plot"></canvas>
+<a id="download" hidden download="statfun.png">Save chart as PNG</a>
+</section></main>
+<script>
+const get = id => document.getElementById(id);
+const canvas = get('plot');
+const ctx = canvas.getContext('2d');
+const mean = values => values.reduce((sum,x)=>sum+x,0)/values.length;
+const round = x => Number(x.toFixed(4));
+function check(valid,message){if(!valid) throw Error(message)}
+function numbers(value){
+  check(!/(^|[,;])\s*([,;]|$)/.test(value.trim()),'Fill in missing values.');
+  const data=value.trim().split(/[\s,;]+/).map(Number);
+  check(value.trim() && data.length<=10000 && data.every(Number.isFinite),'Enter up to 10,000 numbers separated by spaces or commas.');
+  return data;
+}
+function draw(x,y,style){
+  canvas.hidden=false;
+  ctx.fillStyle='#faf8f4';ctx.fillRect(0,0,1200,520);
+  const minX=Math.min(...x),maxX=Math.max(...x);
+  const minY=Math.min(0,...y),maxY=Math.max(0,...y);
+  const px=v=>110+1000*(v-minX)/(maxX-minX||1);
+  const py=v=>430-365*(v-minY)/(maxY-minY||1);
+  ctx.font='26px sans-serif';ctx.textAlign='right';
+  for(let i=0;i<=4;i++){
+    const value=minY+(maxY-minY)*i/4;
+    ctx.fillStyle='#d4dce3';ctx.fillRect(100,py(value),1030,2);
+    ctx.fillStyle='#243c56';ctx.fillText(round(value),94,py(value)+8);
+  }
+  ctx.textAlign='center';
+  for(let i=0;i<x.length;i+=Math.max(1,Math.ceil(x.length/7))){
+    ctx.fillText(round(x[i]),px(x[i]),477);
+  }
+  ctx.fillStyle='#216b73';ctx.strokeStyle='#216b73';ctx.lineWidth=4;
+  if(style==='Line'){
+    ctx.beginPath();y.forEach((v,i)=>ctx.lineTo(px(x[i]),py(v)));ctx.stroke();
+  }
+  y.forEach((v,i)=>{
+    if(style==='Bars'){
+      const w=Math.min(72,870/y.length);
+      ctx.fillRect(px(x[i])-w/2,py(0),w,py(v)-py(0));
+    }else{ctx.beginPath();ctx.arc(px(x[i]),py(v),6,0,Math.PI*2);ctx.fill()}
+  });
+  get('download').href=canvas.toDataURL();get('download').hidden=false;
+}
+const series=['Values','12, 16, 9, 22, 18, 25, 14, 30'];
+const tools=[
+['Data visualizer','Plot values in observation order. The horizontal axis shows the observation number.',[series,['Chart',['Bars','Line','Dots']]],'Draw chart',([v,style])=>{
+  const a=numbers(v);draw(a.map((_,i)=>i+1),a,style);return a.length+' observations · Mean '+round(mean(a));
+}],
+['Summary statistics','Explore the centre and spread of your data.',[series],'Summarize',([v])=>{
+  const a=numbers(v).sort((a,b)=>a-b),n=a.length,m=mean(a);
+  const median=(a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2;
+  return 'Count '+n+' · Mean '+round(m)+' · Median '+round(median)+'\nMinimum '+a[0]+' · Maximum '+a[n-1]+' · Sample SD '+(n>1?round(Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(n-1))):'undefined');
+}],
+['Random numbers','Generate integers within an inclusive range. Repeats are allowed.',[['Minimum',1],['Maximum',100],['How many',10]],'Generate',([a,b,n])=>{
+  check([a,b,n].every(Number.isSafeInteger)&&a<=b&&n>=1&&n<=10000&&Number.isSafeInteger(b-a+1),'Use ordered integer bounds and a count of 1–10,000.');
+  return Array.from({length:n},()=>a+Math.floor(Math.random()*(b-a+1))).join(', ');
+}],
+['Random sample','Sample entries without replacement. Enter one item per line.',[['Population','Dhaka\nSylhet\nKhulna\nRajshahi\nBarishal\nRangpur'],['Sample size',3]],'Draw sample',([v,n])=>{
+  const pool=v.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  check(Number.isInteger(n)&&n>0&&n<=pool.length,'Choose a whole number between 1 and the population size.');
+  for(let i=0;i<n;i++){const j=i+Math.floor(Math.random()*(pool.length-i));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  return pool.slice(0,n).join('\n');
+}],
+['CGPA calculator','Enter credits and grade points on each line, separated by a comma. Grades are weighted by credits.',[['Credits, grade points','3, 3.75\n4, 3.50\n2, 4.00'],['Maximum grade point',4]],'Calculate CGPA',([v,scale])=>{
+  let credits=0,points=0;
+  for(const row of v.trim().split(/\n/)){
+    const pair=numbers(row);const [c,g]=pair;
+    check(pair.length===2&&c>0&&g>=0&&g<=scale&&scale>0,'Check the credits and grade range on each line.');
+    credits+=c;points+=c*g;
+  }
+  return 'CGPA '+(points/credits).toFixed(2)+' / '+scale+' · Credits '+round(credits);
+}],
+['Correlation','Enter paired observations in matching order. The plot shows Y against X.',[['X values','1,2,3,4,5,6'],['Y values','2,5,4,8,7,10']],'Calculate Pearson r',([x,y])=>{
+  const a=numbers(x),b=numbers(y);
+  check(a.length===b.length&&a.length>=2,'Enter equal-length lists with at least two pairs.');
+  const ax=mean(a),by=mean(b);
+  let xx=0,yy=0,xy=0;
+  a.forEach((v,i)=>{xx+=(v-ax)**2;yy+=(b[i]-by)**2;xy+=(v-ax)*(b[i]-by)});
+  check(xx>0&&yy>0,'Both variables must vary.');
+  const pairs=a.map((v,i)=>[v,b[i]]).sort((p,q)=>p[0]-q[0]);
+  draw(pairs.map(p=>p[0]),pairs.map(p=>p[1]),'Dots');
+  return 'Pearson r = '+round(xy/Math.sqrt(xx*yy))+' · Pairs '+a.length;
+}],
+['Z-score','Measure how far a value lies from the mean in standard deviations.',[['Value',85],['Mean',70],['Standard deviation',10]],'Calculate',([x,m,s])=>{
+  check(s>0,'Standard deviation must be positive.');return 'z = '+round((x-m)/s);
+}],
+['Coin experiment','Simulate independent tosses. Try increasing the number of tosses and compare the observed percentage with the probability.',[['Number of tosses',100],['Probability of heads',0.5]],'Toss coins',([n,p])=>{
+  check(Number.isInteger(n)&&n>0&&n<=1000000&&p>=0&&p<=1,'Use 1–1,000,000 tosses and a probability between 0 and 1.');
+  let heads=0;for(let i=0;i<n;i++)if(Math.random()<p)heads++;
+  return 'Heads '+heads+' · Tails '+(n-heads)+' · Observed heads '+round(100*heads/n)+'%';
+}]
+];
+let active;
+function calculate(event){
+  event?.preventDefault();canvas.hidden=true;get('download').hidden=true;
+  try{
+    const values=Array.from(get('fields').querySelectorAll('input,select,textarea'),el=>el.type==='number'?el.valueAsNumber:el.value);
+    get('result').textContent=active[4](values);
+  }catch(error){get('result').textContent=error.message}
+}
+function selectTool(tool,button){
+  active=tool;get('title').textContent=tool[0];get('hint').textContent=tool[1];get('run').textContent=tool[3];
+  get('fields').replaceChildren();
+  for(const [name,value] of tool[2]){
+    const label=document.createElement('label');label.textContent=name;
+    const input=document.createElement(Array.isArray(value)?'select':typeof value==='number'?'input':'textarea');
+    if(Array.isArray(value))value.forEach(v=>input.add(new Option(v,v)));
+    else{
+      if(typeof value==='number'){input.type='number';input.step='any'}else input.rows=4;
+      input.value=value;
+    }
+    input.required=true;label.append(input);get('fields').append(label);
+  }
+  get('tools').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  calculate();
+}
+get('form').addEventListener('submit',calculate);
+for(const tool of tools){
+  const button=document.createElement('button');button.textContent=tool[0];
+  button.onclick=()=>selectTool(tool,button);get('tools').append(button);
+}
+get('tools').querySelector('button').click();
+</script>
+</body></html>

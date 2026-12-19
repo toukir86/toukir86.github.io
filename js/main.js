@@ -130,15 +130,6 @@ const publicationData = [
         "url": "https://doi.org/10.1371/journal.pone.0356299"
     },
     {
-        "title": "Trends, patterns, determinants and socio-economic inequality of high-risk fertility behaviour (HRFB) among Bangladeshi women: evidence from Bangladesh Demographic Health Survey",
-        "authors": "Raisha Binte Islam, Syed Toukir Ahmed Noor",
-        "authorship": "co-author",
-        "journal": "",
-        "year": 2026,
-        "doi": "10.64898/2026.08.04.26359654",
-        "url": "https://doi.org/10.64898/2026.08.04.26359654"
-    },
-    {
         "title": "Prevalence and determinants of premature or early menopause: a pooled analysis of 716 648 women from 44 low- and middle-income countries",
         "authors": "Raisha Binte Islam, Syed Toukir Ahmed Noor, Somaya Mostarin, Sourav Roy, Lubna Hossain, Anisuddin Ahmed, Abu Sayeed",
         "authorship": "co-author",
@@ -148,15 +139,6 @@ const publicationData = [
         "url": "https://doi.org/10.1136/bmjgh-2026-023742"
     },
     {
-        "title": "Sexual and Reproductive Health Education Through a Mobile App-Based Approach Among Bangladeshi Adolescents: Findings from a Pilot Study (Preprint)",
-        "authors": "Tanvir Hayder, Raisha Binte Islam, Md Refat Uz Zaman Sajib, Kamrul Hasan, Mushfika Binta Latif, Soaiba Zannat, Monon Kanti Das, Md Faisal Kabir, Syed Toukir Ahmed Noor, Md Lutful Kader, Md. Akib Al-Zubayer, Saraban Tahura Ether, Sawkia Afroz, Abu Sayeed, Lubna Hossain, Md. Mehedi Hasan, Anisuddin Ahmed, Ahmed Ehsanur Rahman, Hassan Rushekh Mahmood",
-        "authorship": "co-author",
-        "journal": "",
-        "year": 2026,
-        "doi": "10.2196/preprints.94447",
-        "url": "https://doi.org/10.2196/preprints.94447"
-    },
-    {
         "title": "Prevalence and determinants of child malnutrition in Bangladesh: a comparative analysis of multilevel modeling",
         "authors": "Afroza Jannat Suchana, Syed Toukir Ahmed Noor, Md. Rafil Tazir Shah, Ahmad Kabir, Mohammad Romel Bhuia",
         "authorship": "co-author",
@@ -164,24 +146,6 @@ const publicationData = [
         "year": 2026,
         "doi": "10.1186/s12887-026-06526-x",
         "url": "https://doi.org/10.1186/s12887-026-06526-x"
-    },
-    {
-        "title": "Association between Ambient Temperature and Common Mental Health Symptoms among Reproductive-Aged Women in Bangladesh: A Nationally Representative Study Using GPS-Linked Climate Data",
-        "authors": "Syed Toukir Ahmed Noor, Samin Yeasar, Raisha Binte Islam",
-        "authorship": "first-author",
-        "journal": "",
-        "year": 2026,
-        "doi": "10.2139/ssrn.6976615",
-        "url": "https://doi.org/10.2139/ssrn.6976615"
-    },
-    {
-        "title": "Trends And Socioeconomic Inequality in Maternal and Child Health Service Coverage in Bangladesh, 1993–2022",
-        "authors": "Md. Mayin uddin Hasan, Syed Toukir Ahmed Noor, Saifur R. Chowdhury, Mohiuddin Ahsanul Kabir Chowdhury, Tuhin Biswas",
-        "authorship": "co-author",
-        "journal": "",
-        "year": 2026,
-        "doi": "10.2139/ssrn.7497812",
-        "url": "https://doi.org/10.2139/ssrn.7497812"
     },
     {
         "title": "Sex‐Specific Determinants of Noncommunicable Diseases Among Respondents From Wealthier Households in Bangladesh",
@@ -436,24 +400,6 @@ const publicationData = [
         "url": "https://doi.org/10.1016/S1473-3099(24)00691-1"
     },
     {
-        "title": "National and Subnational Level Estimates of Maternal Delivery at Home and Their Predictors in Bangladesh: Evidence from Population-Based Survey 2012-2022",
-        "authors": "Raisha Binte Islam, Md. Lutful Kader, Somaya Mostarin, Mushfika Binta Latif, Amina Anjum, Syed Toukir Ahmed Noor",
-        "authorship": "co-author",
-        "journal": "",
-        "year": 2025,
-        "doi": "10.1101/2025.07.05.25330941",
-        "url": "https://doi.org/10.1101/2025.07.05.25330941"
-    },
-    {
-        "title": "Prevalence, Determinants, and Care-Seeking Behaviour for Major Depressive Disorder in the Lesotho Population: A Multilevel Analysis from the Lesotho Demographic and Health Survey 2023-24",
-        "authors": "Noor, S.T.A., Siddique, S., Yeasar, S., Das, O., Tanvir, S.-U.-A., Islam, R.B.",
-        "authorship": "first-author",
-        "journal": "Research Square",
-        "year": 2025,
-        "doi": "10.21203/rs.3.rs-6945317/v1",
-        "url": "https://doi.org/10.21203/rs.3.rs-6945317/v1"
-    },
-    {
         "title": "Burden of disease scenarios by state in the USA, 2022-50: a forecasting analysis for the Global Burden of Disease Study 2021",
         "authors": "GBD 2021 US Burden of Disease and Forecasting Collaborators",
         "authorship": "gbd",
@@ -533,20 +479,11 @@ const publicationData = [
         "year": 2022,
         "doi": "10.22207/JPAM.16.SPL1.16",
         "url": "https://doi.org/10.22207/JPAM.16.SPL1.16"
-    },
-    {
-        "title": "Prevalence of Stunting and Associated Factors among under-5 children in Bangladesh: An Application of Multilevel Mixed-effects Logistic Regression Model.",
-        "authors": "Syed Toukir Ahmed Noor",
-        "authorship": "first-author",
-        "journal": "Unpublished",
-        "year": 2022,
-        "doi": "10.13140/rg.2.2.14643.71208",
-        "url": "https://doi.org/10.13140/rg.2.2.14643.71208"
     }
 ];
 
 let currentFilter = 'all';
-const citationSnapshot = {"date":"2026-12-19","counts":{"10.1136/bmjopen-2025-104709":2,"10.2139/ssrn.6976615":0,"10.2139/ssrn.7497812":0,"10.1186/s12887-026-06526-x":4,"10.7189/jogh.16.04101":0,"10.1155/da/9942669":17,"10.1007/s00127-026-03057-9":0,"10.1016/j.array.2025.100666":0,"10.2196/preprints.94447":0,"10.1371/journal.pone.0356299":0,"10.64898/2026.08.04.26359654":0,"10.1186/s12889-026-30438-1":0,"10.1136/bmjgh-2026-023742":3,"10.1155/ghe3/2909466":2,"10.1002/puh2.70461":0,"10.1016/s0140-6736(25)00355-1":1358,"10.1002/puh2.70066":4,"10.1016/s0140-6736(25)01917-8":786,"10.1371/journal.pone.0334520":0,"10.1016/s0140-6736(25)01635-6":559,"10.1016/j.xjmad.2025.100108":1,"10.1016/s0140-6736(25)01037-2":165,"10.1186/s12888-025-07234-z":3,"10.1016/s0140-6736(25)00397-6":555,"10.1186/s12874-024-02454-5":152,"10.1016/j.gloepi.2025.100223":5,"10.1007/s00737-025-01564-3":33,"10.7189/jogh.15.04020":8,"10.1016/s2214-109x(25)00356-0":316,"10.1016/s2214-109x(25)00143-3":86,"10.1016/s1473-3099(24)00691-1":272,"10.1016/s2468-2667(25)00009-x":77,"10.1016/s0140-6736(24)02246-3":60,"10.1016/s2352-3018(24)00212-1":214,"10.1016/s0140-6736(25)01330-3":268,"10.1016/s0140-6736(24)02840-x":146,"10.1016/s2468-2667(24)00166-x":159,"10.21203/rs.3.rs-6945317/v1":2,"10.1016/s0140-6736(25)01637-x":1262,"10.1038/s41591-025-03624-8":66,"10.1111/cea.70024":8,"10.1016/s0140-6736(24)01446-6":158,"10.1016/s2213-2600(25)00003-7":298,"10.1101/2025.07.05.25330941":0,"10.1016/s0140-6736(24)01548-4":365,"10.3390/ijerph192315638":34,"10.1016/s0140-6736(24)00685-8":1138,"10.22207/jpam.16.spl1.16":18,"10.1016/s1474-4422(24)00369-7":2155}};
+const citationSnapshot = {"date":"2026-12-19","counts":{"10.1136/bmjopen-2025-104709":2,"10.1186/s12887-026-06526-x":4,"10.7189/jogh.16.04101":0,"10.1155/da/9942669":17,"10.1007/s00127-026-03057-9":0,"10.1016/j.array.2025.100666":0,"10.1371/journal.pone.0356299":0,"10.1186/s12889-026-30438-1":0,"10.1136/bmjgh-2026-023742":3,"10.1155/ghe3/2909466":2,"10.1002/puh2.70461":0,"10.1016/s0140-6736(25)00355-1":1358,"10.1002/puh2.70066":4,"10.1016/s0140-6736(25)01917-8":786,"10.1371/journal.pone.0334520":0,"10.1016/s0140-6736(25)01635-6":559,"10.1016/j.xjmad.2025.100108":1,"10.1016/s0140-6736(25)01037-2":165,"10.1186/s12888-025-07234-z":3,"10.1016/s0140-6736(25)00397-6":555,"10.1186/s12874-024-02454-5":152,"10.1016/j.gloepi.2025.100223":5,"10.1007/s00737-025-01564-3":33,"10.7189/jogh.15.04020":8,"10.1016/s2214-109x(25)00356-0":316,"10.1016/s2214-109x(25)00143-3":86,"10.1016/s1473-3099(24)00691-1":272,"10.1016/s2468-2667(25)00009-x":77,"10.1016/s0140-6736(24)02246-3":60,"10.1016/s2352-3018(24)00212-1":214,"10.1016/s0140-6736(25)01330-3":268,"10.1016/s0140-6736(24)02840-x":146,"10.1016/s2468-2667(24)00166-x":159,"10.1016/s0140-6736(25)01637-x":1262,"10.1038/s41591-025-03624-8":66,"10.1111/cea.70024":8,"10.1016/s0140-6736(24)01446-6":158,"10.1016/s2213-2600(25)00003-7":298,"10.1016/s0140-6736(24)01548-4":365,"10.3390/ijerph192315638":34,"10.1016/s0140-6736(24)00685-8":1138,"10.22207/jpam.16.spl1.16":18,"10.1016/s1474-4422(24)00369-7":2155}};
 
 function setupPublicationDashboard() {
     const controls = document.querySelector('.publications-controls');
@@ -576,7 +513,7 @@ function setupPublicationDashboard() {
     buttons.append(citations);
     const note = document.createElement('p');
     note.className = 'metrics-note';
-    note.textContent = 'Includes preprints and unpublished works. Crossref covers ' + values.length + ' of ' + publicationData.length + ' records · Updated ' + citationSnapshot.date + '. Select citations to sort.';
+    note.textContent = 'Crossref covers ' + values.length + ' of ' + publicationData.length + ' records · Updated ' + citationSnapshot.date + '. Select citations to sort.';
     buttons.after(note);
     const status = document.createElement('p');
     status.id = 'publication-status';

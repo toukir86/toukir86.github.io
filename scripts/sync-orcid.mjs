@@ -85,10 +85,39 @@ for (const group of result.group) {
   titles.add(titleKey(title));
   added++;
 }
-if (added || reclassified) {
+// Keep a dated snapshot so visitors never need to query Crossref.
+async function refreshCitations() {
+  const ids = [...new Set(publications.map(pub => doiKey(pub.doi)).filter(Boolean))];
+  const counts = {};
+  for (let offset = 0; offset < ids.length; offset += 15) {
+    const batch = ids.slice(offset, offset + 15);
+    const filter = batch.map(id => 'doi:' + encodeURIComponent(id)).join(',');
+    const response = await fetch('https://api.crossref.org/works?rows=20&select=DOI,is-referenced-by-count&filter=' + filter, {
+      signal: AbortSignal.timeout(30000)
+    });
+    if (!response.ok) throw new Error('Crossref HTTP ' + response.status);
+    for (const item of (await response.json()).message.items) {
+      const id = doiKey(item.DOI);
+      const count = item['is-referenced-by-count'];
+      if (batch.includes(id) && Number.isInteger(count) && count >= 0) counts[id] = count;
+    }
+  }
+  if (!Object.keys(counts).length) throw new Error('No citation data');
+  return { date: new Date().toISOString().slice(0, 10), counts };
+}
+let snapshot;
+try {
+  snapshot = await refreshCitations();
+} catch (error) {
+  console.warn('::warning::Keeping previous citation snapshot. ' + error.message);
+}
+if (added || reclassified || snapshot) {
   publications.sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
   const replacement = 'const publicationData = ' + JSON.stringify(publications, null, 4) + ';\n\n';
-  const updated = source.slice(0, start) + replacement + source.slice(end);
+  let updated = source.slice(0, start) + replacement + source.slice(end);
+  if (snapshot) {
+    updated = updated.replace(/^const citationSnapshot = .*;$/m, () => 'const citationSnapshot = ' + JSON.stringify(snapshot) + ';');
+  }
   new vm.Script(updated);
   await fs.writeFile(path, updated, 'utf8');
 }

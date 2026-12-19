@@ -100,7 +100,8 @@ const publicationData = [
         "journal": "Social Psychiatry and Psychiatric Epidemiology",
         "year": 2026,
         "doi": "10.1007/s00127-026-03057-9",
-        "url": "https://doi.org/10.1007/s00127-026-03057-9"
+        "url": "https://doi.org/10.1007/s00127-026-03057-9",
+        "addedAt": "2026-04-28T06:38:35Z"
     },
     {
         "title": "Factors associated with early initiation of antenatal care in Bangladesh: a survival analysis using Bangladesh Demographic and Health Survey 2022",
@@ -109,7 +110,8 @@ const publicationData = [
         "journal": "BMJ Open",
         "year": 2026,
         "doi": "10.1136/bmjopen-2025-104709",
-        "url": "https://bmjopen.bmj.com/content/16/1/e104709"
+        "url": "https://bmjopen.bmj.com/content/16/1/e104709",
+        "addedAt": "2026-01-15T03:22:54Z"
     },
     {
         "title": "Pregnancy loss in rural Bangladesh: An analysis of rates, proportions, timing, and determinants based on data from a Health and Demographic Surveillance System",
@@ -118,7 +120,8 @@ const publicationData = [
         "journal": "Journal of Global Health",
         "year": 2026,
         "doi": "10.7189/jogh.16.04101",
-        "url": "https://doi.org/10.7189/jogh.16.04101"
+        "url": "https://doi.org/10.7189/jogh.16.04101",
+        "addedAt": "2026-04-28T06:38:35Z"
     },
     {
         "title": "Trends, patterns, determinants and socio-economic inequality of high-risk fertility behavior (HRFB) among Bangladeshi women: Evidence from Bangladesh Demographic and Health Surveys",
@@ -127,7 +130,8 @@ const publicationData = [
         "journal": "PLOS One",
         "year": 2026,
         "doi": "10.1371/journal.pone.0356299",
-        "url": "https://doi.org/10.1371/journal.pone.0356299"
+        "url": "https://doi.org/10.1371/journal.pone.0356299",
+        "addedAt": "2026-11-03T08:15:00Z"
     },
     {
         "title": "Prevalence and determinants of premature or early menopause: a pooled analysis of 716 648 women from 44 low- and middle-income countries",
@@ -136,7 +140,8 @@ const publicationData = [
         "journal": "BMJ Global Health",
         "year": 2026,
         "doi": "10.1136/bmjgh-2026-023742",
-        "url": "https://doi.org/10.1136/bmjgh-2026-023742"
+        "url": "https://doi.org/10.1136/bmjgh-2026-023742",
+        "addedAt": "2026-11-03T08:15:00Z"
     },
     {
         "title": "Prevalence and determinants of child malnutrition in Bangladesh: a comparative analysis of multilevel modeling",
@@ -145,7 +150,8 @@ const publicationData = [
         "journal": "BMC Pediatrics",
         "year": 2026,
         "doi": "10.1186/s12887-026-06526-x",
-        "url": "https://doi.org/10.1186/s12887-026-06526-x"
+        "url": "https://doi.org/10.1186/s12887-026-06526-x",
+        "addedAt": "2026-11-03T08:15:00Z"
     },
     {
         "title": "Sex‐Specific Determinants of Noncommunicable Diseases Among Respondents From Wealthier Households in Bangladesh",
@@ -154,7 +160,8 @@ const publicationData = [
         "journal": "Public Health Challenges",
         "year": 2026,
         "doi": "10.1002/puh2.70461",
-        "url": "https://doi.org/10.1002/puh2.70461"
+        "url": "https://doi.org/10.1002/puh2.70461",
+        "addedAt": "2026-11-14T06:46:10Z"
     },
     {
         "title": "Who is left behind and where: Spatial inequalities in healthcare access among women in Bangladesh",
@@ -163,7 +170,8 @@ const publicationData = [
         "journal": "BMC Public Health",
         "year": 2026,
         "doi": "10.1186/s12889-026-30438-1",
-        "url": "https://doi.org/10.1186/s12889-026-30438-1"
+        "url": "https://doi.org/10.1186/s12889-026-30438-1",
+        "addedAt": "2026-11-23T07:54:52Z"
     },
     {
         "title": "Machine learning-based prediction of maternal continuum of care completion: Evidence from Bangladesh Demographic and Health Survey 2022",
@@ -172,7 +180,8 @@ const publicationData = [
         "journal": "Array",
         "year": 2025,
         "doi": "10.1016/j.array.2025.100666",
-        "url": "https://doi.org/10.1016/j.array.2025.100666"
+        "url": "https://doi.org/10.1016/j.array.2025.100666",
+        "addedAt": "2026-01-15T03:22:54Z"
     },
     {
         "title": "Prevalence, Determinants and Wealth-Related Inequality of Anxiety and Depression Symptoms Among Reproductive-Aged Women (15-49 Years) in Nepal: An Analysis of Nationally Representative Nepal Demographic and Health Survey Data 2022",
@@ -181,7 +190,8 @@ const publicationData = [
         "journal": "Depression and Anxiety",
         "year": 2025,
         "doi": "10.1155/da/9942669",
-        "url": "https://doi.org/10.1155/da/9942669"
+        "url": "https://doi.org/10.1155/da/9942669",
+        "addedAt": "2025-11-23T20:04:10Z"
     },
     {
         "title": "Determinants of Multimorbidity in a Low-resource Setting: A Population-based Cross-sectional Study in Bangladesh",
@@ -190,7 +200,8 @@ const publicationData = [
         "journal": "Global Health, Epidemiology and Genomics",
         "year": 2025,
         "doi": "10.1155/ghe3/2909466",
-        "url": "https://doi.org/10.1155/ghe3/2909466"
+        "url": "https://doi.org/10.1155/ghe3/2909466",
+        "addedAt": "2025-11-23T20:04:10Z"
     },
     {
         "title": "The association of cyberbullying with major depressive disorders among Bangladeshi female adolescents: findings from the Bangladesh adolescent health and wellbeing survey 2019-20",
@@ -199,7 +210,8 @@ const publicationData = [
         "journal": "BMC Psychiatry",
         "year": 2025,
         "doi": "10.1186/s12888-025-07234-z",
-        "url": "https://doi.org/10.1186/s12888-025-07234-z"
+        "url": "https://doi.org/10.1186/s12888-025-07234-z",
+        "addedAt": "2025-11-23T20:04:10Z"
     },
     {
         "title": "Exploring mental health disparities in Mozambique: Depression and anxiety symptoms among reproductive-aged women using data from Mozambique Demographic and Health Survey 2022-23",
@@ -208,7 +220,8 @@ const publicationData = [
         "journal": "Global Epidemiology",
         "year": 2025,
         "doi": "10.1016/j.gloepi.2025.100223",
-        "url": "https://doi.org/10.1016/j.gloepi.2025.100223"
+        "url": "https://doi.org/10.1016/j.gloepi.2025.100223",
+        "addedAt": "2025-11-23T20:04:10Z"
     },
     {
         "title": "Exploring Factors Influencing Wealth-Related Disparities in Institutional Delivery: A Decomposition Analysis Using Bangladesh Multiple Indicator Cluster Survey (MICS) 2019",
@@ -217,7 +230,8 @@ const publicationData = [
         "journal": "Public Health Challenges",
         "year": 2025,
         "doi": "10.1002/puh2.70066",
-        "url": "https://doi.org/10.1002/puh2.70066"
+        "url": "https://doi.org/10.1002/puh2.70066",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Assessing changes in the availability and readiness of health facilities to provide modern family planning services in Bangladesh: Insights from Bangladesh Health Facility Surveys, 2014 and 2017",
@@ -226,7 +240,8 @@ const publicationData = [
         "journal": "PLoS One",
         "year": 2025,
         "doi": "10.1371/journal.pone.0334520",
-        "url": "https://doi.org/10.1371/journal.pone.0334520"
+        "url": "https://doi.org/10.1371/journal.pone.0334520",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Assessing health systems' capacities to provide post-abortion care: insights from seven low- and middle-income countries",
@@ -235,7 +250,8 @@ const publicationData = [
         "journal": "Journal of Global Health",
         "year": 2025,
         "doi": "10.7189/jogh.15.04020",
-        "url": "https://doi.org/10.7189/jogh.15.04020"
+        "url": "https://doi.org/10.7189/jogh.15.04020",
+        "addedAt": "2025-11-23T20:04:10Z"
     },
     {
         "title": "The proper application of logistic regression model in complex survey data: a systematic review",
@@ -244,7 +260,8 @@ const publicationData = [
         "journal": "BMC Medical Research Methodology",
         "year": 2025,
         "doi": "10.1186/s12874-024-02454-5",
-        "url": "https://doi.org/10.1186/s12874-024-02454-5"
+        "url": "https://doi.org/10.1186/s12874-024-02454-5",
+        "addedAt": "2025-11-23T20:04:10Z"
     },
     {
         "title": "Anxiety and depression among reproductive-aged women in Bangladesh: burden, determinants, and care-seeking practices based on a nationally representative demographic and health survey",
@@ -253,7 +270,8 @@ const publicationData = [
         "journal": "Archives of Women's Mental Health",
         "year": 2025,
         "doi": "10.1007/s00737-025-01564-3",
-        "url": "https://doi.org/10.1007/s00737-025-01564-3"
+        "url": "https://doi.org/10.1007/s00737-025-01564-3",
+        "addedAt": "2025-11-23T20:04:10Z"
     },
     {
         "title": "Validation of modified COVID-19 Phobia Scale (MC19P-SE) to examine the relationships between corona anxiety and COVID-19 symptoms: A case-control study",
@@ -262,7 +280,8 @@ const publicationData = [
         "journal": "Journal of Mood & Anxiety Disorders",
         "year": 2025,
         "doi": "10.1016/j.xjmad.2025.100108",
-        "url": "https://doi.org/10.1016/j.xjmad.2025.100108"
+        "url": "https://doi.org/10.1016/j.xjmad.2025.100108",
+        "addedAt": "2025-11-23T20:04:10Z"
     },
     {
         "title": "Global, regional, and national prevalence of child and adolescent overweight and obesity, 1990-2021, with forecasts to 2050: a forecasting study for the Global Burden of Disease Study 2021",
@@ -271,7 +290,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2025,
         "doi": "10.1016/S0140-6736(25)00397-6",
-        "url": "https://doi.org/10.1016/S0140-6736(25)00397-6"
+        "url": "https://doi.org/10.1016/S0140-6736(25)00397-6",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global, regional, and national prevalence of adult overweight and obesity, 1990-2021, with forecasts to 2050: a forecasting study for the Global Burden of Disease Study 2021",
@@ -280,7 +300,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2025,
         "doi": "10.1016/S0140-6736(25)00355-1",
-        "url": "https://doi.org/10.1016/S0140-6736(25)00355-1"
+        "url": "https://doi.org/10.1016/S0140-6736(25)00355-1",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "The global, regional, and national burden of cancer, 1990-2023, with forecasts to 2050: a systematic analysis for the Global Burden of Disease Study 2023",
@@ -289,7 +310,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2025,
         "doi": "10.1016/S0140-6736(25)01635-6",
-        "url": "https://doi.org/10.1016/S0140-6736(25)01635-6"
+        "url": "https://doi.org/10.1016/S0140-6736(25)01635-6",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global, regional, and national trends in routine childhood vaccination coverage from 1980 to 2023 with forecasts to 2030: a systematic analysis for the Global Burden of Disease Study 2023",
@@ -298,7 +320,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2025,
         "doi": "10.1016/S0140-6736(25)01037-2",
-        "url": "https://doi.org/10.1016/S0140-6736(25)01037-2"
+        "url": "https://doi.org/10.1016/S0140-6736(25)01037-2",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global burden of vision impairment due to age-related macular degeneration, 1990-2021, with forecasts to 2050: a systematic analysis for the Global Burden of Disease Study 2021",
@@ -307,7 +330,8 @@ const publicationData = [
         "journal": "The Lancet Global Health",
         "year": 2025,
         "doi": "10.1016/S2214-109X(25)00143-3",
-        "url": "https://doi.org/10.1016/S2214-109X(25)00143-3"
+        "url": "https://doi.org/10.1016/S2214-109X(25)00143-3",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global, regional, and national sepsis incidence and mortality, 1990-2021: a systematic analysis",
@@ -316,7 +340,8 @@ const publicationData = [
         "journal": "The Lancet Global Health",
         "year": 2025,
         "doi": "10.1016/S2214-109X(25)00356-0",
-        "url": "https://doi.org/10.1016/S2214-109X(25)00356-0"
+        "url": "https://doi.org/10.1016/S2214-109X(25)00356-0",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global burden of 292 causes of death in 204 countries and territories and 660 subnational locations, 1990-2023: a systematic analysis for the Global Burden of Disease Study 2023",
@@ -325,7 +350,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2025,
         "doi": "10.1016/S0140-6736(25)01917-8",
-        "url": "https://doi.org/10.1016/S0140-6736(25)01917-8"
+        "url": "https://doi.org/10.1016/S0140-6736(25)01917-8",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global age-sex-specific all-cause mortality and life expectancy estimates for 204 countries and territories and 660 subnational locations, 1950-2023: a demographic analysis for the Global Burden of Disease Study 2023",
@@ -334,7 +360,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2025,
         "doi": "10.1016/S0140-6736(25)01330-3",
-        "url": "https://doi.org/10.1016/S0140-6736(25)01330-3"
+        "url": "https://doi.org/10.1016/S0140-6736(25)01330-3",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Burden of 375 diseases and injuries, risk-attributable burden of 88 risk factors, and healthy life expectancy in 204 countries and territories, including 660 subnational locations, 1990-2023: a systematic analysis for the Global Burden of Disease Study 2023",
@@ -343,7 +370,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2025,
         "doi": "10.1016/S0140-6736(25)01637-X",
-        "url": "https://doi.org/10.1016/S0140-6736(25)01637-X"
+        "url": "https://doi.org/10.1016/S0140-6736(25)01637-X",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Asthma and Atopic Dermatitis in Asia, 1990-2021: The Global Burden of Disease Study 2021",
@@ -352,7 +380,8 @@ const publicationData = [
         "journal": "Clinical & Experimental Allergy",
         "year": 2025,
         "doi": "10.1111/cea.70024",
-        "url": "https://doi.org/10.1111/cea.70024"
+        "url": "https://doi.org/10.1111/cea.70024",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global, regional and national burden of dietary iron deficiency from 1990 to 2021: a Global Burden of Disease study",
@@ -361,7 +390,8 @@ const publicationData = [
         "journal": "Nature Medicine",
         "year": 2025,
         "doi": "10.1038/s41591-025-03624-8",
-        "url": "https://doi.org/10.1038/s41591-025-03624-8"
+        "url": "https://doi.org/10.1038/s41591-025-03624-8",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global, regional, and national burden of asthma and atopic dermatitis, 1990-2021, and projections to 2050: a systematic analysis of the Global Burden of Disease Study 2021",
@@ -370,7 +400,8 @@ const publicationData = [
         "journal": "The Lancet Respiratory Medicine",
         "year": 2025,
         "doi": "10.1016/S2213-2600(25)00003-7",
-        "url": "https://doi.org/10.1016/S2213-2600(25)00003-7"
+        "url": "https://doi.org/10.1016/S2213-2600(25)00003-7",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global, regional, and national burden of household air pollution, 1990-2021: a systematic analysis for the Global Burden of Disease Study 2021",
@@ -379,7 +410,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2025,
         "doi": "10.1016/S0140-6736(24)02840-X",
-        "url": "https://doi.org/10.1016/S0140-6736(24)02840-X"
+        "url": "https://doi.org/10.1016/S0140-6736(24)02840-X",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Changing life expectancy in European countries 1990-2021: a subanalysis of causes and risk factors from the Global Burden of Disease Study 2021",
@@ -388,7 +420,8 @@ const publicationData = [
         "journal": "The Lancet Public Health",
         "year": 2025,
         "doi": "10.1016/S2468-2667(25)00009-X",
-        "url": "https://doi.org/10.1016/S2468-2667(25)00009-X"
+        "url": "https://doi.org/10.1016/S2468-2667(25)00009-X",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global, regional, and national age-sex-specific burden of diarrhoeal diseases, their risk factors, and aetiologies, 1990-2021, for 204 countries and territories: a systematic analysis for the Global Burden of Disease Study 2021",
@@ -397,7 +430,8 @@ const publicationData = [
         "journal": "The Lancet Infectious Diseases",
         "year": 2025,
         "doi": "10.1016/S1473-3099(24)00691-1",
-        "url": "https://doi.org/10.1016/S1473-3099(24)00691-1"
+        "url": "https://doi.org/10.1016/S1473-3099(24)00691-1",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Burden of disease scenarios by state in the USA, 2022-50: a forecasting analysis for the Global Burden of Disease Study 2021",
@@ -406,7 +440,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2024,
         "doi": "10.1016/S0140-6736(24)02246-3",
-        "url": "https://doi.org/10.1016/S0140-6736(24)02246-3"
+        "url": "https://doi.org/10.1016/S0140-6736(24)02246-3",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "The burden of diseases, injuries, and risk factors by state in the USA, 1990-2021: a systematic analysis for the Global Burden of Disease Study 2021",
@@ -415,7 +450,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2024,
         "doi": "10.1016/S0140-6736(24)01446-6",
-        "url": "https://doi.org/10.1016/S0140-6736(24)01446-6"
+        "url": "https://doi.org/10.1016/S0140-6736(24)01446-6",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global, regional, and national burden of HIV/AIDS, 1990-2021, and forecasts to 2050, for 204 countries and territories: the Global Burden of Disease Study 2021",
@@ -424,7 +460,8 @@ const publicationData = [
         "journal": "The Lancet HIV",
         "year": 2024,
         "doi": "10.1016/S2352-3018(24)00212-1",
-        "url": "https://doi.org/10.1016/S2352-3018(24)00212-1"
+        "url": "https://doi.org/10.1016/S2352-3018(24)00212-1",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "National-level and state-level prevalence of overweight and obesity among children, adolescents, and adults in the USA, 1990-2021, and forecasts up to 2050",
@@ -433,7 +470,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2024,
         "doi": "10.1016/S0140-6736(24)01548-4",
-        "url": "https://doi.org/10.1016/S0140-6736(24)01548-4"
+        "url": "https://doi.org/10.1016/S0140-6736(24)01548-4",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Forecasting the effects of smoking prevalence scenarios on years of life lost and life expectancy from 2022 to 2050: a systematic analysis for the Global Burden of Disease Study 2021",
@@ -442,7 +480,8 @@ const publicationData = [
         "journal": "The Lancet Public Health",
         "year": 2024,
         "doi": "10.1016/S2468-2667(24)00166-X",
-        "url": "https://doi.org/10.1016/S2468-2667(24)00166-X"
+        "url": "https://doi.org/10.1016/S2468-2667(24)00166-X",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Global, regional, and national burden of stroke and its risk factors, 1990-2021: a systematic analysis for the Global Burden of Disease Study 2021",
@@ -451,7 +490,8 @@ const publicationData = [
         "journal": "The Lancet Neurology",
         "year": 2024,
         "doi": "10.1016/S1474-4422(24)00369-7",
-        "url": "https://doi.org/10.1016/S1474-4422(24)00369-7"
+        "url": "https://doi.org/10.1016/S1474-4422(24)00369-7",
+        "addedAt": "2025-11-26T16:57:55Z"
     },
     {
         "title": "Burden of disease scenarios for 204 countries and territories, 2022-2050: a forecasting analysis for the Global Burden of Disease Study 2021",
@@ -460,7 +500,8 @@ const publicationData = [
         "journal": "The Lancet",
         "year": 2024,
         "doi": "10.1016/S0140-6736(24)00685-8",
-        "url": "https://doi.org/10.1016/S0140-6736(24)00685-8"
+        "url": "https://doi.org/10.1016/S0140-6736(24)00685-8",
+        "addedAt": "2025-11-23T20:04:10Z"
     },
     {
         "title": "Association between Global Monkeypox Cases and Meteorological Factors",
@@ -469,7 +510,8 @@ const publicationData = [
         "journal": "International Journal of Environmental Research and Public Health",
         "year": 2022,
         "doi": "10.3390/ijerph192315638",
-        "url": "https://doi.org/10.3390/ijerph192315638"
+        "url": "https://doi.org/10.3390/ijerph192315638",
+        "addedAt": "2025-11-23T20:04:10Z"
     },
     {
         "title": "An Estimation of Five-decade Long Monkeypox Case Fatality Rate: Systematic Review and Meta-analysis",
@@ -478,7 +520,8 @@ const publicationData = [
         "journal": "Journal of Pure and Applied Microbiology",
         "year": 2022,
         "doi": "10.22207/JPAM.16.SPL1.16",
-        "url": "https://doi.org/10.22207/JPAM.16.SPL1.16"
+        "url": "https://doi.org/10.22207/JPAM.16.SPL1.16",
+        "addedAt": "2025-11-26T16:57:55Z"
     }
 ];
 
@@ -487,8 +530,9 @@ const citationSnapshot = {"date":"2026-12-19","counts":{"10.1136/bmjopen-2025-10
 
 function setupPublicationDashboard() {
     const controls = document.querySelector('.publications-controls');
-    const buttons = controls.querySelector('.filter-buttons');
-    buttons.classList.add('publication-metrics');
+    const buttons = controls.querySelector('.filter-buttons').cloneNode(true);
+    buttons.className = 'publication-metrics';
+    controls.querySelector('.filter-buttons').style.flexBasis = '100%';
     controls.before(buttons);
     const totals = new Map();
     for (const paper of publicationData) {
@@ -580,12 +624,13 @@ function filterPublications() {
     });
 
     const sorted = document.querySelector('.citation-sort').getAttribute('aria-pressed') === 'true';
+    filtered.sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || ''));
     if (sorted) {
         const count = pub => citationSnapshot.counts[pub.doi?.trim().toLowerCase()] ?? -1;
         filtered.sort((a, b) => count(b) - count(a));
     }
     filterButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === currentFilter)));
-    document.getElementById('publication-status').textContent = filtered.length + ' results' + (sorted ? ' · Most cited first (Crossref)' : '');
+    document.getElementById('publication-status').textContent = filtered.length + ' results' + (sorted ? ' · Most cited first (Crossref)' : ' · Recently added first');
     displayFilteredPublications(filtered);
 }
 
@@ -658,9 +703,8 @@ if (searchInput) {
 // Filter button listeners
 filterButtons.forEach(button => {
     button.addEventListener('click', (e) => {
-        filterButtons.forEach(btn => btn.classList.remove('active'));
-        e.target.classList.add('active');
-        currentFilter = e.target.getAttribute('data-filter');
+        currentFilter = e.currentTarget.dataset.filter;
+        filterButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.filter === currentFilter));
         filterPublications();
     });
 });

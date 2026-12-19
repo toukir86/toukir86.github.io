@@ -34,13 +34,17 @@ if (hamburger) {
     hamburger.addEventListener('click', () => {
         navMenu.classList.toggle('active');
         hamburger.classList.toggle('active');
+        hamburger.setAttribute('aria-expanded', String(navMenu.classList.contains('active')));
     });
 }
 
 navLinks.forEach(link => {
     link.addEventListener('click', () => {
         navMenu.classList.remove('active');
-        if (hamburger) hamburger.classList.remove('active');
+        if (hamburger) {
+            hamburger.classList.remove('active');
+            hamburger.setAttribute('aria-expanded', 'false');
+        }
     });
 });
 
@@ -542,6 +546,49 @@ const publicationData = [
 ];
 
 let currentFilter = 'all';
+const citationSnapshot = {"date":"2026-12-19","counts":{"10.2139/ssrn.6976615":0,"10.2139/ssrn.7497812":0,"10.1186/s12887-026-06526-x":4,"10.7189/jogh.16.04101":0,"10.1155/da/9942669":17,"10.1007/s00127-026-03057-9":0,"10.1016/j.array.2025.100666":0,"10.2196/preprints.94447":0,"10.1371/journal.pone.0356299":0,"10.64898/2026.08.04.26359654":0,"10.1186/s12889-026-30438-1":0,"10.1136/bmjgh-2026-023742":3,"10.1155/ghe3/2909466":2,"10.1002/puh2.70461":0,"10.1016/s0140-6736(25)00355-1":1358,"10.1002/puh2.70066":4,"10.1016/s0140-6736(25)01917-8":786,"10.1371/journal.pone.0334520":0,"10.1016/s0140-6736(25)01635-6":559,"10.1016/j.xjmad.2025.100108":1,"10.1016/s0140-6736(25)01037-2":165,"10.1186/s12888-025-07234-z":3,"10.1016/s0140-6736(25)00397-6":555,"10.1186/s12874-024-02454-5":152,"10.1016/j.gloepi.2025.100223":5,"10.1007/s00737-025-01564-3":33,"10.7189/jogh.15.04020":8,"10.1016/s2214-109x(25)00356-0":316,"10.1016/s2214-109x(25)00143-3":86,"10.1016/s1473-3099(24)00691-1":272,"10.1016/s2468-2667(25)00009-x":77,"10.1016/s0140-6736(24)02246-3":60,"10.1016/s2352-3018(24)00212-1":214,"10.1016/s0140-6736(25)01330-3":268,"10.1016/s0140-6736(24)02840-x":146,"10.1016/s2468-2667(24)00166-x":159,"10.21203/rs.3.rs-6945317/v1":2,"10.1016/s0140-6736(25)01637-x":1262,"10.1038/s41591-025-03624-8":66,"10.1111/cea.70024":8,"10.1016/s0140-6736(24)01446-6":158,"10.1016/s2213-2600(25)00003-7":298,"10.1101/2025.07.05.25330941":0,"10.1016/s0140-6736(24)01548-4":365,"10.3390/ijerph192315638":34,"10.1016/s0140-6736(24)00685-8":1138,"10.22207/jpam.16.spl1.16":18,"10.1016/s1474-4422(24)00369-7":2155}};
+
+function setupPublicationDashboard() {
+    const controls = document.querySelector('.publications-controls');
+    const buttons = controls.querySelector('.filter-buttons');
+    buttons.classList.add('publication-metrics');
+    controls.before(buttons);
+    const totals = new Map();
+    for (const paper of publicationData) {
+        totals.set(paper.authorship, (totals.get(paper.authorship) || 0) + 1);
+    }
+    const labels = {all: 'Total publications', 'first-author': '1st author', 'co-author': 'Co-author', gbd: 'GBD collaboration'};
+    for (const button of buttons.querySelectorAll('.filter-btn')) {
+        const category = button.dataset.filter;
+        const number = category === 'all' ? publicationData.length : totals.get(category) || 0;
+        button.innerHTML = '<strong>' + number + '</strong>' + labels[category];
+        button.setAttribute('aria-pressed', String(category === 'all'));
+    }
+    const ids = new Set(publicationData.map(p => p.doi?.trim().toLowerCase()).filter(Boolean));
+    const values = [...ids].map(id => citationSnapshot.counts[id]).filter(Number.isFinite);
+    const total = values.reduce((sum, value) => sum + value, 0);
+    const citations = document.createElement('button');
+    citations.type = 'button';
+    citations.className = 'citation-sort';
+    citations.setAttribute('aria-pressed', 'false');
+    citations.title = 'Toggle most cited first';
+    citations.innerHTML = '<strong>' + (values.length ? total.toLocaleString('en-US') : '—') + '</strong>Crossref citations';
+    buttons.append(citations);
+    const note = document.createElement('p');
+    note.className = 'metrics-note';
+    note.textContent = 'Includes preprints and unpublished works. Crossref covers ' + values.length + ' of ' + publicationData.length + ' records · Updated ' + citationSnapshot.date + '. Select citations to sort.';
+    buttons.after(note);
+    const status = document.createElement('p');
+    status.id = 'publication-status';
+    status.setAttribute('role', 'status');
+    controls.after(status);
+    citations.addEventListener('click', () => {
+        citations.setAttribute('aria-pressed', String(citations.getAttribute('aria-pressed') !== 'true'));
+        filterPublications();
+    });
+}
+setupPublicationDashboard();
+
 
 // ============================================
 // ANIMATION OBSERVER SETUP
@@ -589,11 +636,19 @@ function filterPublications() {
         const matchesSearch =
             pub.title.toLowerCase().includes(searchTerm) ||
             pub.journal.toLowerCase().includes(searchTerm) ||
-            pub.authors.toLowerCase().includes(searchTerm);
+            pub.authors.replace(/<[^>]*>/g, '').toLowerCase().includes(searchTerm) ||
+            pub.doi?.toLowerCase().includes(searchTerm);
         const matchesFilter = currentFilter === 'all' || pub.authorship === currentFilter;
         return matchesSearch && matchesFilter;
     });
 
+    const sorted = document.querySelector('.citation-sort').getAttribute('aria-pressed') === 'true';
+    if (sorted) {
+        const count = pub => citationSnapshot.counts[pub.doi?.trim().toLowerCase()] ?? -1;
+        filtered.sort((a, b) => count(b) - count(a));
+    }
+    filterButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === currentFilter)));
+    document.getElementById('publication-status').textContent = filtered.length + ' results' + (sorted ? ' · Most cited first (Crossref)' : '');
     displayFilteredPublications(filtered);
 }
 
@@ -641,7 +696,8 @@ function createPublicationHTML(pub) {
             </div>
             <p class="pub-authors">${pub.authors}</p>
             <p class="pub-journal"><strong>${pub.journal}</strong></p>
-            <p class="pub-doi">DOI: ${pub.doi}</p>
+            ${pub.doi ? '<p class="pub-doi">DOI: ' + pub.doi + '</p>' : ''}
+            ${document.querySelector('.citation-sort').getAttribute('aria-pressed') === 'true' ? '<p>Crossref citations · ' + (citationSnapshot.counts[pub.doi?.trim().toLowerCase()] ?? 'Unavailable') + '</p>' : ''}
             ${pub.doi ? `
             <div class="pub-citations" style="display: flex; justify-content: flex-end; margin: 0.75rem 0;">
                 <span class="__dimensions_badge_embed__"
@@ -658,7 +714,7 @@ function createPublicationHTML(pub) {
 
 // Search listeners
 if (searchInput) {
-    searchInput.addEventListener('keyup', filterPublications);
+    searchInput.addEventListener('input', filterPublications);
     searchInput.addEventListener('change', filterPublications);
 }
 
@@ -690,6 +746,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 // ============================================
 const scrollToTopBtn = document.createElement('button');
 scrollToTopBtn.innerHTML = '↑';
+scrollToTopBtn.setAttribute('aria-label', 'Back to top');
 scrollToTopBtn.className = 'scroll-to-top-btn';
 
 scrollToTopBtn.style.cssText = `
@@ -740,7 +797,7 @@ document.querySelectorAll('a[target="_blank"]').forEach(link => {
 // FIX 3: Single DOMContentLoaded — removed duplicate filterPublications() call
 document.addEventListener('DOMContentLoaded', () => {
     if (publicationsList) filterPublications();
-    trackPageView();
+
     document.querySelectorAll('.award-card, .skill-category, .interest-card').forEach(el => {
         observer.observe(el);
     });

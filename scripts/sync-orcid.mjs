@@ -63,6 +63,7 @@ const result = await read('works');
 if (!Array.isArray(result.group)) throw new Error('Unexpected ORCID response; no files changed.');
 const dois = new Set(publications.map(p => doiKey(p.doi)).filter(Boolean));
 const titles = new Set(publications.map(p => titleKey(p.title)));
+const addedAt = new Date().toISOString();
 let added = 0;
 for (const group of result.group) {
   const summary = group['work-summary']?.[0];
@@ -83,6 +84,7 @@ for (const group of result.group) {
   const authors = contributors.map(c => c['credit-name']?.value).filter(Boolean).join(', ');
   const url = doi ? `https://doi.org/${doi}` : safeUrl(work.url?.value) || `https://orcid.org/${orcid}`;
   publications.push({
+    addedAt,
     title: escape(title), authors: escape(authors || 'Author information available through ORCID'),
     authorship: inferAuthorship(authors), journal: escape(work['journal-title']?.value || ''),
     year: Number(work['publication-date']?.year?.value) || '', doi: escape(doi), url: escape(url)

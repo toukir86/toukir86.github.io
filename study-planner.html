@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sample size planner | StatFun</title><link rel="stylesheet" href="css/styles.css"><style>
+main{max-width:1060px;padding:2rem 5%;margin:auto}h1{margin:1rem 0;font-size:2.6rem}h2{font-size:1.4rem;margin-bottom:.7rem}section,form{background:white;border:1px solid var(--border);padding:clamp(1rem,3vw,2rem);border-radius:16px;margin:1rem 0;overflow:auto}label{display:grid;gap:.25rem;margin:.6rem 0;font-weight:500}input,select,textarea,button{font:inherit;border:1px solid #abb5bc;border-radius:8px;padding:.55rem .7rem;max-width:100%;min-width:0;background:white;color:var(--navy)}button{cursor:pointer;background:var(--navy);color:white;margin:.4rem .45rem .4rem 0}button:hover{background:#245869}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.25rem 1rem}output{display:block;white-space:pre-line;color:#125b54;font-weight:500}strong{font-weight:600}table{border-collapse:collapse;width:100%;font:1rem/1.6 Georgia,serif;border-block:1px solid}th,td{text-align:left;padding:.4rem}th{border-bottom:1px solid}canvas{width:100%}small{display:block;color:#495768} @media print{button,nav,form,.hide{display:none}section{border:0;overflow:visible}main{padding:0}}
+</style></head><body><main><nav><a href="statfun.html">StatFun Tool</a> · <a href="./">Portfolio</a></nav><h1>Sample size planner</h1><p>Describe your question, review the suggested design and adjust the assumptions. All calculations use two-sided normal approximations.</p>
+<form id="plan">
+<label>Research question<textarea id="question" rows="2" placeholder="What is the prevalence of anaemia among women aged 15–49 in Sylhet?"></textarea></label>
+<div class="grid"><label>Primary outcome<input id="outcome" placeholder="Anaemia"></label><label>Geography<input id="place" placeholder="Sylhet, Bangladesh"></label><label>Population of interest<input id="people" placeholder="Women aged 15–49"></label></div>
+<button type="button" id="suggest">Suggest design</button><output id="reason"></output>
+<label>Study design<select id="design"></select></label>
+<p id="method"></p><div class="grid" id="parameters"></div>
+<div class="grid"><label>Confidence level<select id="confidence"><option value="1.644854">90%</option><option selected value="1.959964">95%</option><option value="2.575829">99%</option></select></label>
+<label id="powerLabel">Power<select id="power"><option value=".841621">80%</option><option value="1.281552">90%</option><option value="1.644854">95%</option></select></label>
+<label>Design effect<input id="effect" type="number" min="1" step="any" required value="1"></label>
+<label>Nonresponse or loss (%)<input id="loss" type="number" min="0" max="99.99" step="any" required value="10"></label></div>
+<button>Calculate sample size</button></form>
+<section id="answer" hidden><h2 id="headline"></h2><output id="details"></output><button onclick="print()">Print or save PDF</button></section>
+<small>Planning estimates assume independent observations or a supplied design effect. Group comparisons use equal allocation. Check rare outcomes, small samples, complex surveys and cluster counts with a statistician before finalizing a protocol.</small>
+</main><script>
+const el=id=>document.getElementById(id);
+const proportion=[['Expected prevalence (%)',50],['Absolute margin (percentage points)',5],['Eligible population size (0 = unknown)',0]];
+const risks=[['Group 1 event rate (%)',20],['Group 2 event rate (%)',30]];
+const means=[['Common standard deviation',10],['Minimum meaningful difference',5]];
+const designs=[
+['Prevalence survey',proportion,'Use a comparable local estimate when available. 50% gives the largest simple random sample for a fixed absolute margin.'],
+['Estimate a population mean',[['Standard deviation',10],['Absolute margin',2]],'Use the outcome’s original units for both inputs.'],
+['Cohort · two risks',risks,'Enter the expected risks in exposed and unexposed groups.'],
+['Randomized trial · binary outcome',risks,'Enter control and intervention risks for a superiority comparison.'],
+['Case-control · unmatched',[['Exposure among controls (%)',20],['Target odds ratio',2]],'The odds ratio determines the expected exposure proportion among cases.'],
+['Two independent means',means,'Compare continuous outcomes in two groups.'],
+['Paired before and after',[['SD of within-person differences',10],['Mean change to detect',4]],'Each participant provides a complete pair.'],
+['Pearson correlation',[['Target correlation',0.3]],'Test against zero using the Fisher z transformation.'],
+['Diagnostic accuracy',[['Sensitivity (%)',90],['Specificity (%)',85],['Disease prevalence (%)',20],['Absolute margin (percentage points)',5]],'Plan for both sensitivity and specificity using expected disease prevalence.'],
+['Cluster prevalence survey',[...proportion.slice(0,2),['Completed interviews per cluster',20],['Intracluster correlation',0.03]],'Equal cluster sizes. Design effect is calculated from cluster size and ICC.'],
+['One-sample mean',means,'Compare a population mean with a fixed benchmark.']
+];
+designs.forEach(([name],i)=>el('design').add(new Option(name,i)));
+function change(){
+ const i=+el('design').value;
+ el('method').textContent=designs[i][2];
+ el('parameters').replaceChildren();
+ designs[i][1].forEach(([name,value])=>{
+  const label=document.createElement('label');label.textContent=name;
+  const field=document.createElement('input');field.type='number';field.required=true;field.step='any';field.value=value;
+  label.append(field);el('parameters').append(label);
+ });
+ el('powerLabel').hidden=[0,1,8,9].includes(i);
+ el('powerLabel').style.display=el('powerLabel').hidden?'none':'grid';
+ el('effect').disabled=i===9;
+ el('answer').hidden=true;
+}
+el('design').onchange=change;
+el('suggest').onclick=()=>{
+ const q=(el('question').value+' '+el('outcome').value).toLowerCase();
+ const rules=[[/sensitivity|specificity|diagnostic accuracy/,8],[/case[- ]control|odds ratio/,4],[/correlat/,7],[/paired|before and after|pre.post/,6],[/cluster.*prevalence|prevalence.*cluster/,9],[/mean|average/,/compare|difference|versus| vs / .test(q)?5:1],[/trial|randomi[sz]ed|intervention/,3],[/cohort|relative risk|risk ratio/,2],[/prevalence|proportion|percentage/,0]];
+ const match=rules.find(([pattern])=>pattern.test(q));
+ if(match){el('design').value=match[1];change()}
+ el('reason').textContent=match?'Suggested from keywords · '+designs[match[1]][0]+'. Confirm the design and replace example values.':'Choose the design manually. The question did not identify a supported method.';
+};
+function estimate(i,values,z,power,effect,loss){
+ let [a,b,c,d]=values,base,formula,groups=1;
+ const valid=condition=>{if(!condition)throw Error('Review the inputs. Use positive scales and margins, percentages strictly between 0 and 100, and valid population or cluster sizes.')};
+ const pct=x=>{valid(x>0&&x<100);return x/100};
+ const variance=p=>p*(1-p);
+ if(i===0||i===9){
+  const p=pct(a);base=z*z*variance(p)/pct(b)**2;formula='n₀ = z²p(1−p)/margin²';
+  if(i===0){valid(Number.isSafeInteger(c)&&c>=0);if(c){base=base*c/(c+base-1);formula+=' with finite population correction'}}
+  else{valid(Number.isInteger(c)&&c>=2&&d>=0&&d<1);effect=1+(c-1)*d;formula+=' · DEFF = 1 + (m−1)ICC'}
+ }else if([2,3,4].includes(i)){
+  const p=pct(a);valid(b>0);const q=i===4?b*p/(1-p+b*p):pct(b);valid(Math.abs(p-q)>1e-12);
+  base=((z*Math.sqrt(2*variance((p+q)/2))+power*Math.sqrt(variance(p)+variance(q)))/(p-q))**2;
+  groups=2;formula='Two independent proportions · pooled null variance';
+ }else if(i===7){valid(Math.abs(a)>0&&Math.abs(a)<1);base=3+((z+power)/Math.atanh(a))**2;formula='n = 3 + [(z + z power)/atanh(r)]²'}
+ else if(i===8){base=z*z*Math.max(variance(pct(a))/pct(c),variance(pct(b))/(1-pct(c)))/pct(d)**2;formula='Larger expected sample for sensitivity and specificity'}
+ else{valid(a>0&&b>0);groups=i===5?2:1;base=groups*((z+(i===1?0:power))*a/b)**2;formula='Normal approximation using the specified standard deviation and precision or difference'}
+ const required=Math.ceil(base*effect);
+ const clusters=i===9?Math.ceil(required/c):0;
+ const complete=clusters?clusters*c:required;
+ const invite=clusters?clusters*Math.ceil(c/(1-loss/100)):Math.ceil(complete/(1-loss/100));
+ valid(Number.isSafeInteger(invite*groups)&&invite>0);
+ return {complete,invite,groups,clusters,effect,formula};
+}
+el('plan').oninput=()=>el('answer').hidden=true;
+el('plan').onsubmit=event=>{
+ event.preventDefault();const i=+el('design').value;
+ const inputs=[...el('parameters').querySelectorAll('input')];
+ el('answer').hidden=false;
+ try{
+ const r=estimate(i,inputs.map(x=>+x.value),+el('confidence').value,+el('power').value,+el('effect').value,+el('loss').value);
+ el('headline').textContent='Invite '+(r.invite*r.groups).toLocaleString()+' participants';
+ el('details').textContent=[...['question','outcome','place','people'].map(id=>el(id).value).filter(Boolean),designs[i][0],r.complete*r.groups+' completed observations needed'+(r.groups===2?' · '+r.complete+' per group · invite '+r.invite+' per group':''),r.clusters?r.clusters+' clusters · invite '+r.invite/r.clusters+' per cluster':'',...inputs.map(x=>x.parentNode.textContent+' = '+x.value),'Confidence '+el('confidence').selectedOptions[0].text+(el('powerLabel').hidden?'':' · Power '+el('power').selectedOptions[0].text)+' · Design effect '+r.effect.toFixed(3)+' · Loss '+el('loss').value+'%',r.formula,i===0&&+inputs[2].value>0&&r.invite>+inputs[2].value?'The target exceeds the available population. Revise the assumptions or improve response.':''].filter(Boolean).join('\n');
+ }catch(error){el('headline').textContent='Check your assumptions';el('details').textContent=error.message}
+};
+change();
+</script></body></html>

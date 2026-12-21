@@ -157,6 +157,10 @@ const tools=[
 ['Random walk','Walk one step right or left each turn. The line tracks your position. Compare your endpoint with its expected value.',[['Steps',100],['Probability of moving right',0.5]],'Take a walk',([n,p])=>{
  whole(n,1,1000);prob(p);const a=[0];for(let i=0;i<n;i++)a.push(a[i]+(Math.random()<p?1:-1));draw(seq(n+1),a,'Line');
  return 'Final position '+a[n]+' · Expected position '+round(n*(2*p-1))+'\nRange '+Math.min(...a)+' to '+Math.max(...a);
+}],
+['Monte Carlo π','Sample points in a unit square. Four times the fraction within one unit of the origin estimates π. The curve tracks the estimate by sample count.',[['Points',10000]],'Estimate π',([n])=>{
+ whole(n,1,1000000);let hits=0;const x=[],y=[];for(let i=1;i<=n;i++){if(Math.random()**2+Math.random()**2<=1)hits++;if(i%Math.ceil(n/100)===0||i===n){x.push(i);y.push(4*hits/i)}}
+ draw(x,y,'Line');return 'Estimate '+round(4*hits/n)+' · Absolute error '+round(Math.abs(Math.PI-4*hits/n))+' · Inside '+hits;
 }]
 ];
 let active;

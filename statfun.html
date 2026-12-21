@@ -188,6 +188,10 @@ const tools=[
 }],
 ['Growth tracker','Explore compound growth with no deposits or withdrawals. Each point shows the value after a complete period.',[['Starting value',100],['Growth per period (%)',10],['Periods',3]],'Project growth',([v,r,n])=>{
  whole(n,1,200);check(v>0&&r>=-100,'Use a positive start and a growth rate of at least −100%.');const x=seq(n+1),a=x.map(i=>v*(1+r/100)**i);check(Number.isFinite(a[n]),'Reduce the rate or duration.');draw(x,a,'Line');return 'Final value '+round(a[n])+' · Change '+round(a[n]-v);
+}],
+['Wilson interval','Estimate a population proportion with a 95% Wilson score interval for independent binary observations.',[['Successes',50],['Sample size',100]],'Estimate interval',([k,n])=>{
+ whole(n,1,1e9);whole(k,0,n);const p=k/n,z=1.959964,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/d;
+ return 'Observed '+pct(p)+' · 95% interval '+pct(Math.max(0,c-h))+' to '+pct(Math.min(1,c+h));
 }]
 ];
 let active;

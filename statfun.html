@@ -181,6 +181,10 @@ const tools=[
 }],
 ['Percentile finder','Locate a percentile between ordered observations with linear interpolation. The chart shows percentile versus value.',[['Values','10,20,30,40,50'],['Percentile',90]],'Find cutoff',([v,p])=>{
  check(p>=0&&p<=100,'Choose a percentile from 0 to 100.');const a=sorted(v),x=seq(101);draw(x,x.map(i=>quant(a,i/100)),'Line');return 'P'+p+' = '+round(quant(a,p/100))+' · Median '+round(quant(a,.5));
+}],
+['Moving average','Smooth an ordered series using a trailing window. The chart begins at the first complete window.',[['Time series','2,4,6,8,10,12'],['Window length',3]],'Smooth series',([v,k])=>{
+ const a=numbers(v);whole(k,1,a.length);let sum=0;const b=[];a.forEach((x,i)=>{sum+=x;if(i>=k)sum-=a[i-k];if(i>=k-1)b.push(sum/k)});
+ draw(b.map((_,i)=>i+k),b,'Line');return 'Latest average '+round(b[b.length-1])+'\n'+b.map(round).join(', ');
 }]
 ];
 let active;

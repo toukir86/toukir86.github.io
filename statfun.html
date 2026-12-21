@@ -140,6 +140,9 @@ const tools=[
 ['Monty Hall','A host who knows the prize location always reveals an empty door, then offers a switch. Compare both strategies on the same games.',[['Games',1000]],'Play games',([n])=>{
  whole(n,1,100000);let wins=0;for(let i=0;i<n;i++)if(Math.random()<1/3)wins++;
  draw([1,2],[wins,n-wins],'Bars');return '1 · Stay '+wins+' wins ('+pct(wins/n)+')\n2 · Switch '+(n-wins)+' wins ('+pct(1-wins/n)+')\nExpected win rates · Stay 1/3, switch 2/3';
+}],
+['Bayes explorer','Update the chance of a hypothesis H after observing evidence E. Compare the prior (1) with the posterior (2).',[['Prior P(H)',0.1],['P(E given H)',0.9],['P(E given alternative)',0.1]],'Update belief',([p,a,b])=>{
+ [p,a,b].forEach(prob);const e=p*a+(1-p)*b;check(e>0,'The evidence is impossible under these inputs.');draw([1,2],[p,p*a/e],'Bars');return 'P(H given E) '+pct(p*a/e)+' · P(E) '+pct(e);
 }]
 ];
 let active;

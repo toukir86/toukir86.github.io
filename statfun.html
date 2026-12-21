@@ -178,6 +178,9 @@ const tools=[
 ['Outlier detective','Flag observations beyond 1.5 times the interquartile range from either quartile. Quartiles use linear interpolation. Review flagged values before excluding them.',[['Values','2,3,4,5,6,7,50']],'Check values',([v])=>{
  const a=sorted(v);check(a.length>=4,'Enter at least four values.');const l=quant(a,.25),u=quant(a,.75),d=1.5*(u-l);
  const flags=a.filter(x=>x<l-d||x>u+d);return 'Q1 '+round(l)+' · Q3 '+round(u)+' · IQR '+round(u-l)+'\nFences '+round(l-d)+' to '+round(u+d)+'\nFlagged '+flags.length+' · '+(flags.join(', ')||'None');
+}],
+['Percentile finder','Locate a percentile between ordered observations with linear interpolation. The chart shows percentile versus value.',[['Values','10,20,30,40,50'],['Percentile',90]],'Find cutoff',([v,p])=>{
+ check(p>=0&&p<=100,'Choose a percentile from 0 to 100.');const a=sorted(v),x=seq(101);draw(x,x.map(i=>quant(a,i/100)),'Line');return 'P'+p+' = '+round(quant(a,p/100))+' · Median '+round(quant(a,.5));
 }]
 ];
 let active;

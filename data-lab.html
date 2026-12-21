@@ -1,0 +1,304 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Lab | StatFun</title><link rel="stylesheet" href="css/styles.css"><style>
+main{max-width:1060px;padding:2rem 5%;margin:auto}h1{margin:1rem 0;font-size:2.6rem}h2{font-size:1.4rem;margin-bottom:.7rem}section,form{background:white;border:1px solid var(--border);padding:clamp(1rem,3vw,2rem);border-radius:16px;margin:1rem 0;overflow:auto}label{display:grid;gap:.25rem;margin:.6rem 0;font-weight:500}input,select,textarea,button{font:inherit;border:1px solid #abb5bc;border-radius:8px;padding:.55rem .7rem;max-width:100%;min-width:0;background:white;color:var(--navy)}button{cursor:pointer;background:var(--navy);color:white;margin:.4rem .45rem .4rem 0}button:hover{background:#245869}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.25rem 1rem}output{display:block;white-space:pre-line;color:#125b54;font-weight:500}strong{font-weight:600}table{border-collapse:collapse;width:100%;font:1rem/1.6 Georgia,serif;border-block:1px solid}th,td{text-align:left;padding:.4rem}th{border-bottom:1px solid}canvas{width:100%}small{display:block;color:#495768} @media print{button,nav,form,.hide{display:none}section{border:0;overflow:visible}main{padding:0}}
+</style></head><body><main><nav><a href="statfun.html">StatFun Tool</a> · <a href="./">Portfolio</a></nav><h1>Data Lab</h1><p>Open a CSV or paste a table with column headers. Analysis runs in your browser. The first run downloads Python and SciPy.</p>
+<form id="settings">
+<label>CSV or tab-separated file<input type="file" id="file" accept=".csv,.tsv,.txt"></label>
+<label>Data<textarea id="data" rows="6" required placeholder="Score,Group"></textarea></label>
+<button type="button" id="example">Try example data</button>
+<div class="grid"><label>Delimiter<select id="delimiter"><option>Comma</option><option>Tab</option><option>Semicolon</option></select></label>
+<label>Missing values<select id="missing"><option>Keep · omit per analysis</option><option>Drop incomplete rows</option><option>Median for numeric blanks</option></select></label>
+<label>Duplicate rows<select id="dedup"><option>Keep</option><option>Remove exact repeats</option></select></label>
+<label>Outliers<select id="cap"><option>Flag only</option><option>Cap at 1.5 IQR fences</option></select></label></div>
+<small>Blank, NA, N/A, NaN and null are missing. Review repeated observations and extremes before editing. Imputation and capping can change estimates and uncertainty.</small>
+<div class="grid"><label>Variable X<select id="x"></select></label><label>Variable Y or group<select id="y"></select></label>
+<label>Analysis<select id="mode"><option>Auto</option><option>Summary</option><option>One sample</option><option>Association</option><option>Numeric groups</option><option>Independent columns</option><option>Paired</option><option>Contingency</option></select></label>
+<label>One-sample reference<input id="null" type="number" step="any" value="0" required></label></div>
+<small>Auto uses the first numeric column and a second variable. Use Numeric groups for a numeric outcome and group codes. Choose Paired for repeated measurements on the same people.</small>
+<button id="go">Analyze data</button></form>
+<output id="status" role="status"></output>
+<section hidden id="report">
+<h2>Data quality</h2><p id="audit"></p>
+<div class="hide"><button id="save">Save cleaned CSV</button><button id="print">Print tables and chart</button><button id="copy">Download tables (.html)</button></div>
+<div id="tables"></div>
+<strong>Figure 1</strong><p><em id="caption"></em></p><canvas width="1200" height="520" id="chart"></canvas>
+<button id="png">Download PNG</button>
+</section></main>
+<script id="python" type="text/plain">
+import numpy as np, scipy.stats as st, csv, io, json, warnings
+from collections import Counter
+def analyze(config):
+    opt=json.loads(config)
+    reader=csv.reader(io.StringIO(opt['data']),delimiter=opt['delimiter'],strict=True)
+    names=[v.strip() for v in next(reader,[])]
+    if not names or not all(names) or len(set(names))!=len(names):
+        raise ValueError('Use a header with unique, nonempty column names.')
+    rows=[[x.strip() for x in row] for row in reader if row]
+    if not rows or any(len(r)!=len(names) for r in rows):
+        raise ValueError('Check the delimiter and make every row match the header.')
+    missing={'','na','n/a','null','nan'}
+    rows=[[None if v.lower() in missing else v for v in row] for row in rows]
+    duplicates=len(rows)-len(set(map(tuple,rows)))
+    blanks=sum(row.count(None) for row in rows)
+    if opt['dedup']: rows=[list(r) for r in dict.fromkeys(map(tuple,rows))]
+    if opt['missing']=='Drop incomplete rows': rows=[r for r in rows if None not in r]
+    if not rows: raise ValueError('No rows remain. Review missing values.')
+    columns={}
+    summary=[]
+    flagged=0
+    for j,name in enumerate(names):
+        raw=[r[j] for r in rows]
+        try: x=np.array(raw,dtype=float)
+        except ValueError: x=None
+        if x is None or not np.isfinite(x).any():
+            summary.append([name,len(raw)-raw.count(None),raw.count(None),'—','—','—',len(set(raw)-{None})])
+            continue
+        if np.isinf(x).any(): raise ValueError('Infinite values are unsupported.')
+        q1,q3=np.nanpercentile(x,[25,75])
+        margin=1.5*(q3-q1)
+        mask=(x<q1-margin)|(x>q3+margin)
+        flagged+=int(mask.sum())
+        if opt['cap']:
+            x[mask]=np.clip(x[mask],q1-margin,q3+margin)
+            for k in np.where(mask)[0]: rows[k][j]=str(x[k])
+        if opt['missing']=='Median for numeric blanks':
+            for k in np.where(np.isnan(x))[0]:
+                x[k]=np.nanmedian(x)
+                rows[k][j]=str(x[k])
+        columns[name]=x
+        good=x[np.isfinite(x)]
+        summary.append([name,len(good),len(x)-len(good),float(good.mean()),float(good.std(ddof=1)) if len(good)>1 else '—',float(np.median(good)),len(set(good))])
+    out=io.StringIO()
+    writer=csv.writer(out)
+    for row in [names]+rows:
+        writer.writerow(["'"+v if v and v.startswith(('=','+','@','-')) and not numeric(v) else v for v in row])
+    result=dict(names=names,numeric=list(columns),summary=summary,clean=out.getvalue(),audit=f'{len(rows)} retained rows · {blanks} original missing cells · {duplicates} duplicate rows detected · {flagged} values outside 1.5 IQR fences',tests=[])
+    a=opt['x'] if opt['x'] in names else next(iter(columns),names[0])
+    b=opt['y'] if opt['y'] in names else next((n for n in names if n!=a),a)
+    result.update(x=a,y=b)
+    X=columns.get(a)
+    Y=columns.get(b)
+    if X is not None:
+        x=X[np.isfinite(X)]
+        counts,edges=np.histogram(x,bins=min(16,max(1,int(np.sqrt(len(x))))))
+        result['plot']=[counts.tolist(),edges.tolist()]
+    else:
+        result['categories']=Counter(r[names.index(a)] for r in rows if r[names.index(a)] is not None).most_common(12)
+    mode=opt['mode']
+    if mode=='Auto':
+        mode='Numeric groups' if X is not None and Y is None and a!=b else 'Association' if X is not None and Y is not None and a!=b else 'Contingency' if a!=b and X is None and Y is None else 'Summary'
+    result['mode']=mode
+    if mode=='Summary': return json.dumps(result,allow_nan=False)
+    if mode!='One sample' and a==b: raise ValueError('Select different columns.')
+    if X is None and mode!='Contingency': raise ValueError('Select a numeric outcome X.')
+    if mode in ['Association','Paired','Independent columns'] and Y is None: raise ValueError('Select two numeric columns.')
+    def test(label,fn,*args,**kwargs):
+        try:
+            with warnings.catch_warnings(record=True) as alerts:
+                warnings.simplefilter('always')
+                res=fn(*args,**kwargs)
+                stat,p=float(res[0]),float(res[1])
+                if not np.isfinite([stat,p]).all(): raise ValueError()
+                result['tests'].append([label,stat,p,' '.join(dict.fromkeys(str(w.message) for w in alerts))])
+        except (np.linalg.LinAlgError,TypeError,ValueError,ZeroDivisionError,FloatingPointError,OverflowError):
+            result['tests'].append([label,None,None,'Insufficient data or undefined statistic'])
+    if mode=='One sample':
+        mu=float(opt['null'])
+        result['note']=f'n = {len(x)}, reference = {mu}'
+        test('One-sample t',st.ttest_1samp,x,mu)
+        test('Wilcoxon signed rank',st.wilcoxon,x-mu)
+        if np.any(x!=mu): test('Sign test',binomial,int(sum(x>mu)),int(sum(x!=mu)),.5)
+        if set(x)<={0,1} and 0<=mu<=1: test('Exact binomial',binomial,int(sum(x)),len(x),mu)
+        for label,fn in [('Shapiro–Wilk',st.shapiro),('D’Agostino–Pearson',st.normaltest),('Jarque–Bera',st.jarque_bera),('Skewness',st.skewtest),('Kurtosis',st.kurtosistest)]:
+            test(label,fn,x)
+        test('KS · standard normal',st.kstest,x,'norm')
+        test('Cramér–von Mises · standard normal',lambda v: pair(st.cramervonmises(v,'norm')),x)
+        test('KS · uniform [0,1]',st.kstest,x,'uniform')
+        test('KS · unit exponential',st.kstest,x,'expon')
+    if mode in ['Association','Paired']:
+        keep=np.isfinite(X)&np.isfinite(Y)
+        x,y=X[keep],Y[keep]
+        result['note']=f'{len(x)} complete pairs'
+        if mode=='Association':
+            for label,fn in [('Pearson r',st.pearsonr),('Spearman rho',st.spearmanr),('Kendall tau-b',st.kendalltau),('Kendall tau-c',lambda u,v:st.kendalltau(u,v,variant='c')),('Somers D (Y given X)',lambda u,v:pair(st.somersd(u,v)))]:
+                if label.startswith('Somers') and len(set(x))*len(set(y))>10000: continue
+                test(label,fn,x,y)
+            if len(x)>2 and np.ptp(x)>0:
+                fit=st.linregress(x,y)
+                result['note']+=f' · OLS Y on X, intercept {fit.intercept:.4g}, slope {fit.slope:.4g}, R² {fit.rvalue**2:.4g}'
+                test('Linear regression slope',lambda:(fit.slope,fit.pvalue))
+            if set(x)=={0,1}: test('Point-biserial r',st.pointbiserialr,x,y)
+        else:
+            test('Paired t',st.ttest_rel,x,y)
+            test('Wilcoxon paired',st.wilcoxon,x,y)
+            if np.any(x!=y):test('Paired sign',binomial,int(sum(x>y)),int(sum(x!=y)),.5)
+            if set(x)|set(y)<={0,1} and np.any(x!=y):test('Exact McNemar',binomial,int(sum(x>y)),int(sum(x!=y)),.5)
+    if mode in ['Numeric groups','Independent columns']:
+        if mode=='Numeric groups':
+            groups={}
+            for value,row in zip(X,rows):
+                group=row[names.index(b)]
+                if group is not None and np.isfinite(value): groups.setdefault(group,[]).append(value)
+            if not 2<=len(groups)<=20:
+                result['note']='Choose a grouping variable with 2–20 observed categories.'
+                return json.dumps(result,allow_nan=False)
+            samples=[np.array(v) for v in groups.values()]
+            result['note']=', '.join(f'{k} (n = {len(v)}, M = {np.mean(v):.3g})' for k,v in groups.items())
+        else:
+            samples=[x,Y[np.isfinite(Y)]]
+            result['note']='Independent sample sizes '+str(list(map(len,samples)))
+        for label,fn in [('One-way ANOVA',st.f_oneway),('Kruskal–Wallis',st.kruskal),('Bartlett',st.bartlett),('Alexander–Govern',lambda *v:pair(st.alexandergovern(*v)))]:
+            test(label,fn,*samples)
+        for center in ['mean','median','trimmed']:
+            test('Levene · '+center,st.levene,*samples,center=center)
+            test('Fligner–Killeen · '+center,st.fligner,*samples,center=center)
+        for ties in ['below','above','ignore']: test('Mood median · ties '+ties,st.median_test,*samples,ties=ties)
+        if len(samples)==2:
+            u,v=samples
+            test('Welch t',st.ttest_ind,u,v,equal_var=False)
+            test('Student t',st.ttest_ind,u,v)
+            test('Yuen trimmed t',st.ttest_ind,u,v,trim=.2,equal_var=False)
+            for label,fn in [('Mann–Whitney U',st.mannwhitneyu),('Brunner–Munzel',st.brunnermunzel),('Two-sample KS',st.ks_2samp),('Cramér–von Mises',lambda u,v:pair(st.cramervonmises_2samp(u,v))),('Ansari–Bradley',st.ansari),('Mood scale',st.mood),('Epps–Singleton',st.epps_singleton_2samp)]:
+                test(label,fn,u,v)
+            if len(np.unique(np.r_[u,v]))==len(u)+len(v):test('Wilcoxon rank sum',st.ranksums,u,v)
+    if mode=='Contingency':
+        pairs=[(r[names.index(a)],r[names.index(b)]) for r in rows if r[names.index(a)] is not None and r[names.index(b)] is not None]
+        left=sorted(set(i for i,j in pairs));right=sorted(set(j for i,j in pairs))
+        if min(len(left),len(right))<2 or len(left)*len(right)>400:
+            result['note']='Choose two categorical columns with at most 400 table cells.'
+            return json.dumps(result,allow_nan=False)
+        freq=Counter(pairs)
+        table=np.array([[freq[i,j] for j in right] for i in left])
+        result['note']=f'n = {len(pairs)}, {len(left)} × {len(right)} table. '
+        if (st.contingency.expected_freq(table)<5).any():result['note']+='Sparse expected counts. Asymptotic p values may be unreliable.'
+        for label in ['pearson','log-likelihood','freeman-tukey','mod-log-likelihood','neyman','cressie-read']:
+            test('Independence · '+label,st.chi2_contingency,table,correction=False,lambda_=label)
+        if table.shape==(2,2):
+            test('Yates corrected chi-square',st.chi2_contingency,table)
+            test('Fisher exact',st.fisher_exact,table)
+            if len(pairs)<=200:
+                test('Barnard exact',lambda:pair(st.barnard_exact(table)))
+                test('Boschloo exact',lambda:pair(st.boschloo_exact(table)))
+    return json.dumps(result,allow_nan=False)
+def numeric(v):
+    try: float(v);return True
+    except ValueError:return False
+def pair(r):return r.statistic,r.pvalue
+def binomial(k,n,p):
+    r=st.binomtest(k,n,p)
+    return r.statistic,r.pvalue
+
+</script>
+<script>
+const el=id=>document.getElementById(id);
+const workerSource=`
+let runtime;
+onmessage=async ({data})=>{
+ try{
+  if(!runtime){
+   const base='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
+   importScripts(base+'pyodide.js');
+   const py=await loadPyodide({indexURL:base});
+   await py.loadPackage(['numpy','scipy']);
+   py.runPython(data.source);
+   runtime=py;
+  }
+  runtime.globals.set('config',JSON.stringify(data.options));
+  postMessage({result:JSON.parse(runtime.runPython('analyze(config)'))});
+ }catch(error){postMessage({error:String(error).trim().split('\\n').pop()})}
+}`;
+let worker,cleaned;
+const statusLine=el('status');
+function invalidate(){
+ el('report').hidden=true;
+ if(worker && el('go').disabled){worker.terminate();worker=null;el('go').disabled=false}
+ statusLine.textContent='';
+}
+function refresh(){
+ invalidate();
+ const data=el('data').value;
+ if(!data.trim())return;
+ if(data.length>3000000){statusLine.textContent='Use a file under 3 MB.';return}
+ const options={data,delimiter:[',','\t',';'][el('delimiter').selectedIndex],dedup:!!el('dedup').selectedIndex,cap:!!el('cap').selectedIndex};
+ for(const key of ['x','y','mode','null','missing'])options[key]=el(key).value;
+ if(!worker){
+  const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+  worker=new Worker(url);URL.revokeObjectURL(url);
+ }
+ statusLine.textContent='Loading the statistics engine and analyzing your data…';
+ el('go').disabled=true;
+ worker.onerror=()=>{invalidate();statusLine.textContent='Could not load the analysis engine. Check your connection and retry.'};
+ worker.onmessage=({data})=>{
+  el('go').disabled=false;
+  if(data.error){statusLine.textContent=data.error;return}
+  statusLine.textContent='Analysis complete';
+  render(data.result);
+ };
+ worker.postMessage({options,source:el('python').textContent});
+}
+function newData(){
+ el('x').replaceChildren();el('y').replaceChildren();
+ const header=el('data').value.split('\n')[0];
+ el('delimiter').selectedIndex=header.includes('\t')?1:header.includes(';')&&!header.includes(',')?2:0;
+ refresh();
+}
+el('settings').onsubmit=e=>{e.preventDefault();refresh()};
+el('settings').oninput=invalidate;
+el('data').addEventListener('paste',()=>setTimeout(newData,0));
+el('file').onchange=async()=>{
+ const file=el('file').files[0];if(!file)return;
+ if(file.size>3000000){statusLine.textContent='Use a file under 3 MB.';return}
+ el('data').value=await file.text();newData();
+};
+el('example').onclick=()=>{
+ el('mode').value='Auto';
+ el('data').value='Score,Group,FollowUp\n62,A,64\n65,A,69\n71,A,73\n68,A,70\n67,A,68\n72,A,74\n74,B,79\n79,B,82\n75,B,78\n70,B,72\n78,B,80\n82,B,85\nNA,B,80\n82,B,85';
+ newData();
+};
+function table(number,title,headers,rows,note){
+ const container=el('tables');
+ const heading=document.createElement('strong');heading.textContent='Table '+number;
+ const subtitle=document.createElement('p');const italic=document.createElement('em');italic.textContent=title;subtitle.append(italic);
+ const grid=document.createElement('table');
+ [headers,...rows].forEach((row,i)=>{
+  const tr=grid.insertRow();
+  row.forEach(value=>{
+   const cell=document.createElement(i?'td':'th');
+   cell.textContent=typeof value==='number'?value.toFixed(3).replace(/\.000$/,''):value;
+   tr.append(cell);
+  });
+ });
+ const footer=document.createElement('p');footer.textContent='Note. '+note;footer.style.marginBottom='1.5rem';
+ container.append(heading,subtitle,grid,footer);
+}
+function render(r){
+ cleaned=r.clean;el('report').hidden=false;
+ for(const key of ['x','y']){
+  el(key).replaceChildren(...r.names.map(n=>new Option(n,n)));el(key).value=r[key];
+ }
+ el('audit').textContent=r.audit+' · '+el('missing').value+' · Duplicates: '+el('dedup').value+' · Outliers: '+el('cap').value;
+ el('tables').replaceChildren();
+ table(1,'Descriptive Statistics',['Variable','n','Missing','M','SD','Median','Distinct'],r.summary,'SD is the sample standard deviation. Dashes indicate unavailable statistics.');
+ const label=r.mode+' · '+r.x+(r.mode==='One sample'?'':' and '+r.y);
+ if(!r.tests.length){const info=document.createElement("p");info.textContent=r.note||"Descriptive summary only.";el("tables").append(info)}else table(2,label,['Procedure','Statistic','p','Warnings'],r.tests.map(([name,value,p,w])=>[name,value??'—',p===null?'—':p<.001?'< .001':p.toFixed(3).replace(/^0/,''),w]),(r.note||'')+' Exploratory, unadjusted p values. Select a primary test based on design and assumptions before drawing conclusions. Variants share data and are not independent evidence.');
+ const canvas=el('chart'),ctx=canvas.getContext('2d');
+ const counts=r.plot?r.plot[0]:r.categories.map(x=>x[1]);
+ const labels=r.plot?r.plot[1].map(v=>Number(v.toPrecision(4))):r.categories.map(x=>x[0]);
+ el('caption').textContent=(r.plot?'Histogram of ':'Most frequent categories of ')+r.x+' (counts)';
+ ctx.fillStyle='white';ctx.fillRect(0,0,1200,520);ctx.font='22px sans-serif';ctx.textAlign='center';
+ const width=1080/Math.max(1,counts.length);
+ counts.forEach((v,i)=>{
+  const height=350*v/Math.max(...counts);const x=60+i*width;
+  ctx.fillStyle='#226b70';ctx.fillRect(x,410-height,width-3,height);
+  ctx.fillStyle='#13283a';ctx.fillText(v,x+width/2,395-height,width-2);
+  ctx.fillText(labels[i],r.plot?x:x+width/2,450,width-3);
+ });
+ if(r.plot)ctx.fillText(labels.at(-1),1140,450,95);
+}
+function save(name,content,type){
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([content],{type}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+el('save').onclick=()=>save('cleaned.csv',cleaned,'text/csv');
+el('copy').onclick=()=>save('tables.html','<!doctype html><meta charset="utf-8"><style>body{font:12pt Georgia;line-height:2}table{border-collapse:collapse;border-block:1px solid}th{border-bottom:1px solid}td,th{padding:5px 12px;text-align:left}</style>'+el('tables').innerHTML,'text/html');
+el('print').onclick=()=>print();
+el('png').onclick=()=>el('chart').toBlob(blob=>save('figure.png',blob,'image/png'));
+</script></body></html>

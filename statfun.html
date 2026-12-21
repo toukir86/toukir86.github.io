@@ -170,6 +170,10 @@ const tools=[
 ['Shannon entropy','Compare uncertainty across categories. Enter counts in category order, including zeros. The bars show proportions.',[['Category counts','25,25,25,25']],'Measure uncertainty',([v])=>{
  const a=numbers(v);whole(a.length,2,200);a.forEach(c=>whole(c,0,1e9));const n=a.reduce((s,c)=>s+c,0);check(n>0,'Enter at least one positive count.');
  const p=a.map(c=>c/n),h=p.reduce((s,x)=>x?s-x*Math.log2(x):s,0);draw(seq(a.length).map(i=>i+1),p,'Bars');return 'Entropy '+round(h)+' bits · Maximum '+round(Math.log2(a.length))+' bits · Effective categories '+round(2**h);
+}],
+['Lorenz curve','Enter nonnegative amounts per person. The curve shows cumulative population share against cumulative amount share. Equal amounts give a Gini of zero.',[['Amounts','0,0,50,50']],'Measure inequality',([v])=>{
+ const a=sorted(v),n=a.length,total=a.reduce((s,x)=>s+x,0);check(a[0]>=0&&total>0&&Number.isFinite(total),'Use nonnegative values with a positive finite sum.');
+ let s=0;const y=[0,...a.map(x=>(s+=x)/total)];draw(seq(n+1).map(i=>i/n),y,'Line');return 'Gini coefficient '+round(1-(2*y.reduce((t,x)=>t+x,0)-1)/n)+' · Population '+n;
 }]
 ];
 let active;

@@ -143,6 +143,11 @@ const tools=[
 }],
 ['Bayes explorer','Update the chance of a hypothesis H after observing evidence E. Compare the prior (1) with the posterior (2).',[['Prior P(H)',0.1],['P(E given H)',0.9],['P(E given alternative)',0.1]],'Update belief',([p,a,b])=>{
  [p,a,b].forEach(prob);const e=p*a+(1-p)*b;check(e>0,'The evidence is impossible under these inputs.');draw([1,2],[p,p*a/e],'Bars');return 'P(H given E) '+pct(p*a/e)+' · P(E) '+pct(e);
+}],
+['Binomial calculator','Count successes across independent trials with constant probability. Bars show probability by success count.',[['Trials',10],['Success probability',0.5],['Successes',5]],'Find chances',([n,p,k])=>{
+ whole(n,1,200);whole(k,0,n);prob(p);const a=seq(n+1).fill(0);a[0]=1;
+ for(let i=1;i<=n;i++)for(let j=i;j>=0;j--)a[j]=a[j]*(1-p)+(j?a[j-1]*p:0);
+ draw(seq(n+1),a,'Bars');return 'Exactly '+k+' · '+pct(a[k])+'\nAt most '+k+' · '+pct(a.slice(0,k+1).reduce((s,x)=>s+x,0))+'\nExpected successes '+round(n*p);
 }]
 ];
 let active;

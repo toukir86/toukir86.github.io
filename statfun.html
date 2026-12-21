@@ -199,6 +199,10 @@ const tools=[
 }],
 ['Risk comparison','Compare event rates across two independent groups. Ratios use group B as the reference.',[['Events A',20],['Total A',100],['Events B',10],['Total B',100]],'Compare rates',([a,n,b,m])=>{
  whole(n,1,1e9);whole(m,1,1e9);whole(a,0,n);whole(b,0,m);return 'A '+pct(a/n)+' · B '+pct(b/m)+'\nDifference '+round(100*(a/n-b/m))+' percentage points\nRisk ratio '+(b?round(a*m/(b*n)):'undefined')+' · Odds ratio '+(b&&n>a?round(a*(m-b)/(b*(n-a))):'undefined');
+}],
+['Agreement lab','Compare two raters with binary classifications. Cohen’s kappa adjusts their observed agreement for expected agreement under independence.',[['Both yes',40],['A only',10],['B only',10],['Both no',40]],'Measure agreement',([a,b,c,d])=>{
+ [a,b,c,d].forEach(v=>whole(v,0,1e9));const n=a+b+c+d;check(n>0,'Enter at least one rating pair.');const o=(a+d)/n,e=((a+b)*(a+c)+(c+d)*(b+d))/(n*n);
+ return 'Observed '+pct(o)+' · Expected '+pct(e)+' · Kappa '+(e===1?'undefined':round((o-e)/(1-e)));
 }]
 ];
 let active;

@@ -196,6 +196,9 @@ const tools=[
 ['Cohen’s d','Compare two independent group means using a pooled sample standard deviation. Positive values indicate a higher mean in group A.',[['Mean A',12],['SD A',4],['Size A',25],['Mean B',10],['SD B',4],['Size B',25]],'Compare groups',([a,s,n,b,t,m])=>{
  whole(n,2,1e9);whole(m,2,1e9);check(s>=0&&t>=0&&s+t>0,'Enter nonnegative SDs with at least one above zero.');
  const pooled=Math.sqrt(((n-1)*s*s+(m-1)*t*t)/(n+m-2));return 'Cohen’s d '+round((a-b)/pooled)+' · Pooled SD '+round(pooled)+' · Mean difference '+round(a-b);
+}],
+['Risk comparison','Compare event rates across two independent groups. Ratios use group B as the reference.',[['Events A',20],['Total A',100],['Events B',10],['Total B',100]],'Compare rates',([a,n,b,m])=>{
+ whole(n,1,1e9);whole(m,1,1e9);whole(a,0,n);whole(b,0,m);return 'A '+pct(a/n)+' · B '+pct(b/m)+'\nDifference '+round(100*(a/n-b/m))+' percentage points\nRisk ratio '+(b?round(a*m/(b*n)):'undefined')+' · Odds ratio '+(b&&n>a?round(a*(m-b)/(b*(n-a))):'undefined');
 }]
 ];
 let active;

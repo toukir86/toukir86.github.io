@@ -20,12 +20,13 @@ output{display:block;font-weight:500;margin:1rem 0;white-space:pre-wrap;overflow
 canvas{width:100%;height:260px}canvas[hidden]{display:none}
 #hint{margin-top:.5rem}#download{font-size:.9rem}
 @media(max-width:760px){main{grid-template-columns:1fr;gap:1rem}nav{display:grid;grid-template-columns:1fr 1fr}nav>*{font-size:.88rem}}
+main{align-items:start}#tools{max-height:72vh;overflow:auto;padding:0 .4rem .5rem 0;scrollbar-color:#a8baca transparent}#filter{position:sticky;top:0;border-color:#8299ad}#tools [hidden]{display:none}#result:not(:empty){padding:1rem;background:#edf7f5;border-left:4px solid #216b73} @media(max-width:760px){#tools{max-height:32vh;grid-template-columns:repeat(2,minmax(0,1fr))}#filter{grid-column:1/-1}#tools button,#tools a{padding:.45rem;overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
 <header><div class="container"><a href="./#awards">Back to portfolio</a><h1>StatFun Tool</h1><p>Explore data, run experiments and practise statistics.</p></div></header>
 <main class="container">
-<nav aria-label="Statistical tools" id="tools"><a href="reference-generator.html">Reference Generator</a><a href="study-planner.html">Sample size planner</a><a href="data-lab.html">Data Lab</a><a href="sampling-lab.html">Sampling Lab</a></nav>
+<nav aria-label="Statistical tools" id="tools"><input id="filter" type="search" placeholder="Find a tool…" aria-label="Find a tool"><a href="reference-generator.html">Reference Generator</a><a href="study-planner.html">Sample size planner</a><a href="data-lab.html">Data Lab</a><a href="sampling-lab.html">Sampling Lab</a></nav>
 <section><h2 id="title"></h2><p id="hint"></p>
 <form id="form"><div id="fields"></div><button id="run">Calculate</button></form>
 <output id="result" aria-live="polite"></output>
@@ -75,6 +76,12 @@ function draw(x,y,style){
   get('download').href=canvas.toDataURL();get('download').hidden=false;
 }
 const series=['Values','12, 16, 9, 22, 18, 25, 14, 30'];
+const seq=n=>Array.from({length:n},(_,i)=>i);
+const whole=(n,min,max)=>check(Number.isInteger(n)&&n>=min&&n<=max,'Enter a whole number from '+min+' to '+max+'.');
+const prob=p=>check(p>=0&&p<=1,'Use probabilities from 0 to 1.');
+const pct=p=>round(100*p)+'%';
+const sorted=v=>numbers(v).sort((a,b)=>a-b);
+const quant=(a,p)=>{const i=(a.length-1)*p,l=Math.floor(i);return a[l]+(i-l)*(a[Math.ceil(i)]-a[l])};
 const tools=[
 ['Data visualizer','Plot values in observation order. The horizontal axis shows the observation number.',[series,['Chart',['Bars','Line','Dots']]],'Draw chart',([v,style])=>{
   const a=numbers(v);draw(a.map((_,i)=>i+1),a,style);return a.length+' observations · Mean '+round(mean(a));
@@ -121,6 +128,10 @@ const tools=[
   check(Number.isInteger(n)&&n>0&&n<=1000000&&p>=0&&p<=1,'Use 1–1,000,000 tosses and a probability between 0 and 1.');
   let heads=0;for(let i=0;i<n;i++)if(Math.random()<p)heads++;
   return 'Heads '+heads+' · Tails '+(n-heads)+' · Observed heads '+round(100*heads/n)+'%';
+}],
+['Birthday paradox','Assume 365 equally likely birthdays. The curve shows the chance of at least one shared birthday by group size.',[['Group size',23]],'Find probability',([n])=>{
+ whole(n,1,366);let unique=1;const x=seq(n).map(i=>i+1),y=x.map(i=>1-(unique*=(366-i)/365));
+ draw(x,y,'Line');return 'Shared birthday '+pct(1-unique)+' · All different '+pct(unique);
 }]
 ];
 let active;
@@ -152,6 +163,9 @@ for(const tool of tools){
   const button=document.createElement('button');button.textContent=tool[0];
   button.onclick=()=>selectTool(tool,button);get('tools').append(button);
 }
+get('filter').oninput=e=>{
+ for(const item of get('tools').querySelectorAll('button,a')) item.hidden=!item.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());
+};
 get('tools').querySelector('button').click();
 </script>
 </body></html>

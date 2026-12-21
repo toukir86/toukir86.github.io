@@ -192,6 +192,10 @@ const tools=[
 ['Wilson interval','Estimate a population proportion with a 95% Wilson score interval for independent binary observations.',[['Successes',50],['Sample size',100]],'Estimate interval',([k,n])=>{
  whole(n,1,1e9);whole(k,0,n);const p=k/n,z=1.959964,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/d;
  return 'Observed '+pct(p)+' · 95% interval '+pct(Math.max(0,c-h))+' to '+pct(Math.min(1,c+h));
+}],
+['Cohen’s d','Compare two independent group means using a pooled sample standard deviation. Positive values indicate a higher mean in group A.',[['Mean A',12],['SD A',4],['Size A',25],['Mean B',10],['SD B',4],['Size B',25]],'Compare groups',([a,s,n,b,t,m])=>{
+ whole(n,2,1e9);whole(m,2,1e9);check(s>=0&&t>=0&&s+t>0,'Enter nonnegative SDs with at least one above zero.');
+ const pooled=Math.sqrt(((n-1)*s*s+(m-1)*t*t)/(n+m-2));return 'Cohen’s d '+round((a-b)/pooled)+' · Pooled SD '+round(pooled)+' · Mean difference '+round(a-b);
 }]
 ];
 let active;

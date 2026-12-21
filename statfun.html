@@ -153,6 +153,10 @@ const tools=[
  check(m>0&&m<=100,'Use a mean above 0 and up to 100.');whole(k,0,200);
  const a=[Math.exp(-m)];for(let i=1;i<=Math.max(k,Math.ceil(m+5*Math.sqrt(m)));i++)a.push(a[i-1]*m/i);
  draw(seq(a.length),a,'Bars');return 'Exactly '+k+' · '+pct(a[k])+'\nMore than '+k+' · '+pct(Math.max(0,1-a.slice(0,k+1).reduce((s,x)=>s+x,0)));
+}],
+['Random walk','Walk one step right or left each turn. The line tracks your position. Compare your endpoint with its expected value.',[['Steps',100],['Probability of moving right',0.5]],'Take a walk',([n,p])=>{
+ whole(n,1,1000);prob(p);const a=[0];for(let i=0;i<n;i++)a.push(a[i]+(Math.random()<p?1:-1));draw(seq(n+1),a,'Line');
+ return 'Final position '+a[n]+' · Expected position '+round(n*(2*p-1))+'\nRange '+Math.min(...a)+' to '+Math.max(...a);
 }]
 ];
 let active;

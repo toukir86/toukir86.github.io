@@ -166,6 +166,10 @@ const tools=[
  whole(n,1,100);const seen=new Set(),x=[],y=[];let draws=0;
  while(seen.size<n){draws++;const before=seen.size;seen.add(Math.floor(Math.random()*n));if(seen.size>before){x.push(draws);y.push(seen.size)}}
  draw(x,y,'Line');return 'Packs '+draws+' · Repeats '+(draws-n)+' · Expected packs '+round(n*seq(n).reduce((s,i)=>s+1/(i+1),0));
+}],
+['Shannon entropy','Compare uncertainty across categories. Enter counts in category order, including zeros. The bars show proportions.',[['Category counts','25,25,25,25']],'Measure uncertainty',([v])=>{
+ const a=numbers(v);whole(a.length,2,200);a.forEach(c=>whole(c,0,1e9));const n=a.reduce((s,c)=>s+c,0);check(n>0,'Enter at least one positive count.');
+ const p=a.map(c=>c/n),h=p.reduce((s,x)=>x?s-x*Math.log2(x):s,0);draw(seq(a.length).map(i=>i+1),p,'Bars');return 'Entropy '+round(h)+' bits · Maximum '+round(Math.log2(a.length))+' bits · Effective categories '+round(2**h);
 }]
 ];
 let active;

@@ -12,6 +12,7 @@ button[type=submit],#copy{background:var(--navy);color:white}.grid{display:grid;
 #matches button{text-align:left;display:block;width:100%}output{display:block;color:#145c52;overflow-wrap:anywhere}
 #reference{font:1.14rem/1.8 Georgia,serif;overflow-wrap:anywhere;border-left:3px solid var(--gold);padding:.6rem 1rem;margin:1rem 0}
 small{display:block;color:var(--slate)}[hidden]{display:none}
+#reference p{padding-left:1.5rem;text-indent:-1.5rem;margin:.7rem 0;color:var(--navy)}#matches{overflow-wrap:anywhere;white-space:pre-line}
 </style>
 <script>var module={exports:{}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/citeproc@2.4.63/citeproc_commonjs.js"></script>
@@ -20,12 +21,13 @@ small{display:block;color:var(--slate)}[hidden]{display:none}
 <h1>Reference Generator</h1>
 <p>Paste a DOI, article link, PubMed ID or title. Choose a style to format your reference.</p>
 <section><form id="lookup">
-<label>Source<input required id="query" type="search" placeholder="10.1001/jama.2016.9797 or an article title"></label>
+<label>Sources<textarea required id="query" rows="5" placeholder="10.1016/j.array.2025.100666&#10;https://doi.org/10.1155/da/9942669"></textarea></label>
+<small>One DOI, PubMed ID or link per line. Search for article titles individually. For ordinary web pages, add the title after a vertical bar, for example https://example.org | Page title.</small>
 <label>Citation style<select id="style">
 <option value="apa">APA 7</option><option value="nlm-citation-sequence">Vancouver (NLM)</option><option value="harvard-cite-them-right">Harvard · Cite Them Right</option><option value="chicago-author-date">Chicago 18 · Author-date</option><option value="modern-language-association">MLA 9</option><option value="ieee">IEEE</option><option value="american-medical-association">AMA 11</option><option value="nature">Nature</option></select></label>
-<button type="submit">Generate reference</button><button type="button" id="example">Try example</button>
+<button type="submit">Generate references</button><button type="button" id="example">Try example</button>
 </form><output id="status" role="status"></output><div id="matches"></div></section>
-<section id="result" hidden><h2>Formatted reference</h2><div id="reference"></div><button id="copy">Copy reference</button><button id="download">Download text</button><output id="feedback"></output></section>
+<section id="result" hidden><h2>Reference list</h2><div id="reference"></div><button id="copy">Copy list</button><button id="word">Download Word (.docx)</button><button id="download">Download text</button><output id="feedback"></output></section>
 <details id="editor"><summary>Enter or edit source details</summary>
 <form id="manual"><label>Source type<select id="kind"><option value="article-journal">Journal article</option><option value="webpage">Web page</option><option value="book">Book</option><option value="report">Report</option></select></label>
 <label>Title<input id="title" required></label>
@@ -74,17 +76,22 @@ async function format(){
  try{
   const [style,locale]=await Promise.all([resource('styles@master/'+byId('style').value+'.csl'),resource('locales@master/locales-en-US.xml')]);
   if(ticket!==formatId)return;
-  const item=JSON.parse(JSON.stringify({...selected,id:'source'}));
-  const engine=new module.exports.Engine({retrieveLocale:()=>locale,retrieveItem:()=>item},style,'en-US');
-  engine.setOutputFormat('html');engine.updateItems(['source']);
-  const entry=engine.makeBibliography()[1][0];
+  const items=(Array.isArray(selected)?selected:[selected]).map((record,index)=>JSON.parse(JSON.stringify({...record,id:String(index+1)})));
+  const engine=new module.exports.Engine({retrieveLocale:()=>locale,retrieveItem:id=>items[Number(id)-1]},style,'en-US');
+  engine.setOutputFormat('html');engine.updateItems(items.map(item=>item.id));
+  const list=document.createDocumentFragment();
+  for(const entry of engine.makeBibliography()[1]){
   const doc=new DOMParser().parseFromString(entry,'text/html');
   for(const node of [...doc.body.querySelectorAll('*')].reverse()){
     if(!['I','B','EM','STRONG','SUP','SUB'].includes(node.tagName))node.replaceWith(...node.childNodes,document.createTextNode(node.tagName==='DIV'?' ':''));
     else for(const attr of [...node.attributes])node.removeAttribute(attr.name);
   }
-  byId('reference').replaceChildren(...doc.body.childNodes);
-  byId('result').hidden=false;statusLine.textContent='Reference ready. Review the details below.';
+  const paragraph=document.createElement('p');
+  paragraph.append(...doc.body.childNodes);
+  list.append(paragraph);
+  }
+  byId('reference').replaceChildren(list);
+  byId('result').hidden=false;statusLine.textContent=items.length+' reference'+(items.length===1?'':'s')+' ready.';
  }catch{if(ticket===formatId)statusLine.textContent='Could not load this citation style. Check your connection and retry or select another style.'}
 }
 const fields={title:'title',container:'container-title',volume:'volume',issue:'issue',page:'page',publisher:'publisher',doi:'DOI',url:'URL'};
@@ -99,6 +106,46 @@ function show(item){
  if(item.title)format();
  else{selected=null;statusLine.textContent='Add the page title and available author and date details below.';byId('title').focus()}
 }
+async function resolveSource(input){
+  const [address,...titles]=input.split(/\s+\|\s+/);
+  input=address.trim();
+  let decoded=input;try{decoded=decodeURIComponent(input)}catch{}
+  const doi=decoded.match(/10\.\d{4,9}\/[^\s?#"<>]+/i)?.[0].replace(/[.,;]+$/,'');
+  const pmid=input.match(/^(?:pmid\s*:?\s*|https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/)?(\d{1,9})\/?(?:[?#].*)?$/i)?.[1];
+  let item;
+  if(doi)item=await fromDoi(doi.replace(/\/(?:full|abstract|pdf|epdf|fulltext|metrics|figures|references)\/?$/i,'').replace(/\.pdf$/i,''));
+  else if(pmid){
+   const r=(await request('https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&query=EXT_ID:'+pmid+'%20AND%20SRC:MED')).resultList.result[0];
+   if(!r)throw Error();
+   item={type:'article-journal',title:r.title,author:(r.authorList?.author||[]).map(a=>a.lastName?{family:a.lastName,given:a.firstName||a.initials}:{literal:a.fullName}),issued:{'date-parts':[[Number(r.pubYear)]]},'container-title':r.journalInfo?.journal?.title,volume:r.journalInfo?.volume,issue:r.journalInfo?.issue,page:r.pageInfo,DOI:r.doi,URL:'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/'};
+  }else if(/^https?:\/\//i.test(input))item={type:'webpage',URL:new URL(input).href,title:titles.join(' | ').trim()};
+
+  return item;
+}
+async function batch(lines,ticket){
+ const records=[],issues=[],seen=new Set();
+ byId('editor').open=false;
+ byId('manual').reset();
+ for(const [i,line] of lines.entries()){
+  if(ticket!==lookupId)return;
+  statusLine.textContent='Looking up '+(i+1)+' of '+lines.length+'…';
+  try{
+   const item=await resolveSource(line);
+   if(!item?.title){
+    issues.push('Line '+(i+1)+(item?.URL?' · Add | Page title after the URL.':' · Enter a DOI, link or PubMed ID.'));
+    continue;
+   }
+   const key=item.DOI?.trim().toLowerCase()||item.URL;
+   if(seen.has(key)){issues.push('Line '+(i+1)+' · Duplicate skipped.');continue}
+   seen.add(key);records.push(item);
+  }catch{issues.push('Line '+(i+1)+' · Lookup failed. Check the source and try again.')}
+ }
+ if(ticket!==lookupId)return;
+ byId('matches').textContent=issues.join('\n');
+ if(!records.length){statusLine.textContent='No sources resolved.';return}
+ selected=records;
+ await format();
+}
 function clearResult(){
  lookupId++;formatId++;selected=null;byId('result').hidden=true;byId('matches').replaceChildren();statusLine.textContent='';
 }
@@ -108,17 +155,13 @@ byId('lookup').onsubmit=async e=>{
  const input=byId('query').value.trim();if(!input)return;
  statusLine.textContent='Looking up source…';
  try{
-  let decoded=input;try{decoded=decodeURIComponent(input)}catch{}
-  const doi=decoded.match(/10\.\d{4,9}\/[^\s?#"<>]+/i)?.[0].replace(/[.,;]+$/,'');
-  const pmid=input.match(/^(?:pmid\s*:?\s*|https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/)?(\d{1,9})\/?(?:[?#].*)?$/i)?.[1];
-  let item;
-  if(doi)item=await fromDoi(doi);
-  else if(pmid){
-   const r=(await request('https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&query=EXT_ID:'+pmid+'%20AND%20SRC:MED')).resultList.result[0];
-   if(!r)throw Error();
-   item={type:'article-journal',title:r.title,author:(r.authorList?.author||[]).map(a=>a.lastName?{family:a.lastName,given:a.firstName||a.initials}:{literal:a.fullName}),issued:{'date-parts':[[Number(r.pubYear)]]},'container-title':r.journalInfo?.journal?.title,volume:r.journalInfo?.volume,issue:r.journalInfo?.issue,page:r.pageInfo,DOI:r.doi,URL:'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/'};
-  }else if(/^https?:\/\//i.test(input))item={type:'webpage',URL:new URL(input).href};
-  else{
+  const lines=input.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  if(lines.length>1 || input.includes(' | ')){
+   await batch(lines,ticket);
+   return;
+  }
+  const item=await resolveSource(input);
+  if(!item){
    const matches=(await request('https://api.crossref.org/works?rows=5&query.bibliographic='+encodeURIComponent(input))).message.items.map(crossref).filter(x=>x.title);
    if(ticket!==lookupId)return;
    if(!matches.length)throw Error();
@@ -153,6 +196,38 @@ byId('copy').onclick=async()=>{
   else await navigator.clipboard.writeText(ref.innerText);
   byId('feedback').textContent='Copied.';
  }catch{window.getSelection().selectAllChildren(ref);byId('feedback').textContent='Reference selected. Use your device’s Copy command.'}
+};
+function wordRuns(node,docx,style={}){
+ if(node.nodeType===3)return [new docx.TextRun({...style,text:node.textContent,font:'Times New Roman',size:24})];
+ const options={...style};
+ if(['I','EM'].includes(node.tagName))options.italics=true;
+ if(['B','STRONG'].includes(node.tagName))options.bold=true;
+ if(node.tagName==='SUP')options.superScript=true;
+ if(node.tagName==='SUB')options.subScript=true;
+ return [...node.childNodes].flatMap(child=>wordRuns(child,docx,options));
+}
+byId('word').onclick=async()=>{
+ const button=byId('word'),feedback=byId('feedback'),ticket=formatId;
+ button.disabled=true;
+ feedback.textContent='Preparing Word document…';
+ try{
+  const docx=await import('https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.mjs');
+  if(ticket!==formatId)return;
+  const style=byId('style').value;
+  const heading=new docx.Paragraph({alignment:docx.AlignmentType.CENTER,spacing:{after:240},
+   children:[new docx.TextRun({text:style==='modern-language-association'?'Works Cited':'References',font:'Times New Roman',bold:true,size:24})]});
+  const entries=[...byId('reference').children].map(p=>new docx.Paragraph({
+   indent:{left:720,hanging:720},spacing:{line:480,after:0},children:wordRuns(p,docx)
+  }));
+  const file=new docx.Document({sections:[{children:[heading,...entries]}]});
+  const blob=await docx.Packer.toBlob(file);
+  if(ticket!==formatId)return;
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);link.download='references-'+style+'.docx';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  feedback.textContent='Word document generated.';
+ }catch{feedback.textContent='Word export failed. Check your connection and try again.'}
+ finally{button.disabled=false}
 };
 byId('download').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([byId('reference').innerText],{type:'text/plain'}));a.download='reference.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);

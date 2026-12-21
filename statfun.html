@@ -132,6 +132,10 @@ const tools=[
 ['Birthday paradox','Assume 365 equally likely birthdays. The curve shows the chance of at least one shared birthday by group size.',[['Group size',23]],'Find probability',([n])=>{
  whole(n,1,366);let unique=1;const x=seq(n).map(i=>i+1),y=x.map(i=>1-(unique*=(366-i)/365));
  draw(x,y,'Line');return 'Shared birthday '+pct(1-unique)+' · All different '+pct(unique);
+}],
+['Dice sums','Compare the exact probabilities of different totals for fair six-sided dice. The bars show probability by sum.',[['Dice',2],['Target sum',7]],'Roll distribution',([n,t])=>{
+ whole(n,1,12);whole(t,n,6*n);let a=[1];for(let i=0;i<n;i++){let b=seq(a.length+5).fill(0);a.forEach((p,j)=>{for(let k=0;k<6;k++)b[j+k]+=p/6});a=b}
+ draw(a.map((_,i)=>i+n),a,'Bars');return 'Exactly '+t+' · '+pct(a[t-n])+'\nAt least '+t+' · '+pct(a.slice(t-n).reduce((s,p)=>s+p,0));
 }]
 ];
 let active;

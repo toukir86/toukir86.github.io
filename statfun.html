@@ -26,7 +26,7 @@ main{align-items:start}#tools{max-height:72vh;overflow:auto;padding:0 .4rem .5re
 <body>
 <header><div class="container"><a href="./#awards">Back to portfolio</a><h1>StatFun Tool</h1><p>Explore data, run experiments and practise statistics.</p></div></header>
 <main class="container">
-<nav aria-label="Statistical tools" id="tools"><input id="filter" type="search" placeholder="Find a tool…" aria-label="Find a tool"><a href="reference-generator.html">Reference Generator</a><a href="study-planner.html">Sample size planner</a><a href="data-lab.html">Data Lab</a><a href="sampling-lab.html">Sampling Lab</a></nav>
+<nav aria-label="Statistical tools" id="tools"><input autocomplete="off" id="filter" type="search" placeholder="Find a tool…" aria-label="Find a tool"><a href="reference-generator.html">Reference Generator</a><a href="study-planner.html">Sample size planner</a><a href="data-lab.html">Data Lab</a><a href="sampling-lab.html">Sampling Lab</a><span hidden id="empty">No matches. Try a shorter name.</span></nav>
 <section><h2 id="title"></h2><p id="hint"></p>
 <form id="form"><div id="fields"></div><button id="run">Calculate</button></form>
 <output id="result" aria-live="polite"></output>
@@ -148,6 +148,11 @@ const tools=[
  whole(n,1,200);whole(k,0,n);prob(p);const a=seq(n+1).fill(0);a[0]=1;
  for(let i=1;i<=n;i++)for(let j=i;j>=0;j--)a[j]=a[j]*(1-p)+(j?a[j-1]*p:0);
  draw(seq(n+1),a,'Bars');return 'Exactly '+k+' · '+pct(a[k])+'\nAt most '+k+' · '+pct(a.slice(0,k+1).reduce((s,x)=>s+x,0))+'\nExpected successes '+round(n*p);
+}],
+['Poisson arrivals','Model independent arrivals at a constant average rate per interval. The chart shows probabilities by count.',[['Mean arrivals',3],['Target count',2]],'Calculate probability',([m,k])=>{
+ check(m>0&&m<=100,'Use a mean above 0 and up to 100.');whole(k,0,200);
+ const a=[Math.exp(-m)];for(let i=1;i<=Math.max(k,Math.ceil(m+5*Math.sqrt(m)));i++)a.push(a[i-1]*m/i);
+ draw(seq(a.length),a,'Bars');return 'Exactly '+k+' · '+pct(a[k])+'\nMore than '+k+' · '+pct(Math.max(0,1-a.slice(0,k+1).reduce((s,x)=>s+x,0)));
 }]
 ];
 let active;
@@ -155,7 +160,10 @@ function calculate(event){
   event?.preventDefault();canvas.hidden=true;get('download').hidden=true;
   try{
     const values=Array.from(get('fields').querySelectorAll('input,select,textarea'),el=>el.type==='number'?el.valueAsNumber:el.value);
-    get('result').textContent=active[4](values);
+    check(values.every(v=>typeof v!=='number'||Number.isFinite(v)),'Complete all numeric fields.');
+    const answer=active[4](values);
+    check(!/\b(?:Infinity|NaN)\b/.test(answer)||active[0]==='Random sample','Use smaller values to avoid numeric overflow.');
+    get('result').textContent=answer;
   }catch(error){get('result').textContent=error.message}
 }
 function selectTool(tool,button){
@@ -181,6 +189,8 @@ for(const tool of tools){
 }
 get('filter').oninput=e=>{
  for(const item of get('tools').querySelectorAll('button,a')) item.hidden=!item.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());
+ get('empty').hidden=!!get('tools').querySelector('button:not([hidden]),a:not([hidden])');
+ get('tools').scrollTop=0;
 };
 get('tools').querySelector('button').click();
 </script>

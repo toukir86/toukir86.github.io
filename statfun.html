@@ -174,6 +174,10 @@ const tools=[
 ['Lorenz curve','Enter nonnegative amounts per person. The curve shows cumulative population share against cumulative amount share. Equal amounts give a Gini of zero.',[['Amounts','0,0,50,50']],'Measure inequality',([v])=>{
  const a=sorted(v),n=a.length,total=a.reduce((s,x)=>s+x,0);check(a[0]>=0&&total>0&&Number.isFinite(total),'Use nonnegative values with a positive finite sum.');
  let s=0;const y=[0,...a.map(x=>(s+=x)/total)];draw(seq(n+1).map(i=>i/n),y,'Line');return 'Gini coefficient '+round(1-(2*y.reduce((t,x)=>t+x,0)-1)/n)+' · Population '+n;
+}],
+['Outlier detective','Flag observations beyond 1.5 times the interquartile range from either quartile. Quartiles use linear interpolation. Review flagged values before excluding them.',[['Values','2,3,4,5,6,7,50']],'Check values',([v])=>{
+ const a=sorted(v);check(a.length>=4,'Enter at least four values.');const l=quant(a,.25),u=quant(a,.75),d=1.5*(u-l);
+ const flags=a.filter(x=>x<l-d||x>u+d);return 'Q1 '+round(l)+' · Q3 '+round(u)+' · IQR '+round(u-l)+'\nFences '+round(l-d)+' to '+round(u+d)+'\nFlagged '+flags.length+' · '+(flags.join(', ')||'None');
 }]
 ];
 let active;

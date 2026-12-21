@@ -203,6 +203,11 @@ const tools=[
 ['Agreement lab','Compare two raters with binary classifications. Cohen’s kappa adjusts their observed agreement for expected agreement under independence.',[['Both yes',40],['A only',10],['B only',10],['Both no',40]],'Measure agreement',([a,b,c,d])=>{
  [a,b,c,d].forEach(v=>whole(v,0,1e9));const n=a+b+c+d;check(n>0,'Enter at least one rating pair.');const o=(a+d)/n,e=((a+b)*(a+c)+(c+d)*(b+d))/(n*n);
  return 'Observed '+pct(o)+' · Expected '+pct(e)+' · Kappa '+(e===1?'undefined':round((o-e)/(1-e)));
+}],
+['Benjamini–Hochberg','Adjust a family of p-values for multiple testing. Use for independent or suitably positively dependent tests. Results follow the input order.',[['P-values','0.01,0.04,0.03,0.2'],['False discovery rate',0.05]],'Adjust p-values',([v,q])=>{
+ const a=numbers(v);a.forEach(prob);prob(q);const order=seq(a.length).sort((i,j)=>a[i]-a[j]),out=[];let prev=1;
+ for(let i=a.length-1;i>=0;i--){const j=order[i];prev=Math.min(prev,a[j]*a.length/(i+1));out[j]='Test '+(j+1)+' · '+a[j]+' → '+Number(prev.toPrecision(6))+(prev<=q?' · Reject':' · Retain')}
+ return out.join('\n');
 }]
 ];
 let active;

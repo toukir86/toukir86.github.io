@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference Generator | StatFun</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+main{max-width:880px;margin:auto;padding:2rem 5%}h1{margin:1rem 0;font-size:clamp(2rem,5vw,3rem)}h2{font-size:1.5rem}
+section,details{background:white;border:1px solid var(--border);padding:clamp(1rem,4vw,2rem);border-radius:16px;margin:1rem 0}
+label{display:grid;gap:.25rem;margin:.65rem 0;font-weight:500;min-width:0}
+input,button,select,textarea{font:inherit;border:1px solid #9aabb8;border-radius:8px;background:white;color:var(--navy);padding:.6rem .8rem;min-width:0;max-width:100%}
+button,summary{cursor:pointer;font-weight:500}button{margin:.4rem .4rem .4rem 0}button:hover{border-color:var(--gold)}
+button[type=submit],#copy{background:var(--navy);color:white}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));column-gap:1rem}
+#matches button{text-align:left;display:block;width:100%}output{display:block;color:#145c52;overflow-wrap:anywhere}
+#reference{font:1.14rem/1.8 Georgia,serif;overflow-wrap:anywhere;border-left:3px solid var(--gold);padding:.6rem 1rem;margin:1rem 0}
+small{display:block;color:var(--slate)}[hidden]{display:none}
+</style>
+<script>var module={exports:{}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/citeproc@2.4.63/citeproc_commonjs.js"></script>
+</head><body><main>
+<nav><a href="statfun.html">StatFun Tool</a> · <a href="./">Portfolio</a></nav>
+<h1>Reference Generator</h1>
+<p>Paste a DOI, article link, PubMed ID or title. Choose a style to format your reference.</p>
+<section><form id="lookup">
+<label>Source<input required id="query" type="search" placeholder="10.1001/jama.2016.9797 or an article title"></label>
+<label>Citation style<select id="style">
+<option value="apa">APA 7</option><option value="nlm-citation-sequence">Vancouver (NLM)</option><option value="harvard-cite-them-right">Harvard · Cite Them Right</option><option value="chicago-author-date">Chicago 18 · Author-date</option><option value="modern-language-association">MLA 9</option><option value="ieee">IEEE</option><option value="american-medical-association">AMA 11</option><option value="nature">Nature</option></select></label>
+<button type="submit">Generate reference</button><button type="button" id="example">Try example</button>
+</form><output id="status" role="status"></output><div id="matches"></div></section>
+<section id="result" hidden><h2>Formatted reference</h2><div id="reference"></div><button id="copy">Copy reference</button><button id="download">Download text</button><output id="feedback"></output></section>
+<details id="editor"><summary>Enter or edit source details</summary>
+<form id="manual"><label>Source type<select id="kind"><option value="article-journal">Journal article</option><option value="webpage">Web page</option><option value="book">Book</option><option value="report">Report</option></select></label>
+<label>Title<input id="title" required></label>
+<label>Authors<textarea id="authors" rows="3" placeholder="Noor, Syed Toukir Ahmed&#10;Islam, Raisha Binte"></textarea></label>
+<small>One author per line, surname first followed by a comma and given names. Enter an organization without a comma.</small>
+<div class="grid"><label>Year<input id="year" type="number" min="1" max="9999"></label><label>Month<input id="month" type="number" min="1" max="12"></label><label>Day<input id="day" type="number" min="1" max="31"></label></div>
+<label>Journal or website<input id="container"></label>
+<div class="grid"><label>Volume<input id="volume"></label><label>Issue<input id="issue"></label><label>Pages or article number<input id="page"></label></div>
+<label>Publisher<input id="publisher"></label><label>DOI<input id="doi"></label><label>Source URL<input type="url" id="url"></label>
+<button type="submit">Format these details</button></form></details>
+<small>Check names, dates and capitalization against the original. Lookups use Crossref, DataCite and Europe PMC. Formatting uses citeproc-js and the <a href="https://github.com/citation-style-language/styles">CSL style collection</a>.</small>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const statusLine=byId('status');
+let selected=null,lookupId=0,formatId=0;
+const cache=new Map();
+async function request(url,json=true){
+ const response=await fetch(url,{signal:AbortSignal.timeout(18000)});
+ if(!response.ok)throw Error('Lookup unavailable');
+ return json?response.json():response.text();
+}
+async function resource(path){
+ if(!cache.has(path))cache.set(path,await request('https://cdn.jsdelivr.net/gh/citation-style-language/'+path,false));
+ return cache.get(path);
+}
+const clean=value=>String(value??'').replace(/<[^>]*>/g,'').trim();
+function crossref(record){
+ return {type:({'book':'book','report':'report','proceedings-article':'paper-conference','book-chapter':'chapter','posted-content':'manuscript'})[record.type]||'article-journal',
+ title:clean(record.title?.[0]),author:(record.author||[]).map(a=>a.family?{family:a.family,given:a.given||''}:{literal:a.name||''}),
+ issued:record.issued||record.published,'container-title':clean(record['container-title']?.[0]),'container-title-short':record['short-container-title']?.[0],
+ volume:record.volume,issue:record.issue,page:record.page||record['article-number'],publisher:record.publisher,DOI:record.DOI,URL:record.URL};
+}
+async function fromDoi(doi){
+ try{return crossref((await request('https://api.crossref.org/works/'+encodeURIComponent(doi))).message)}
+ catch{
+  const r=(await request('https://api.datacite.org/dois/'+encodeURIComponent(doi))).data.attributes;
+  return {type:'document',title:r.titles[0].title,author:r.creators.map(a=>a.familyName?{family:a.familyName,given:a.givenName}:{literal:a.name}),issued:{'date-parts':[[r.publicationYear]]},publisher:r.publisher,DOI:r.doi,URL:r.url};
+ }
+}
+async function format(){
+ const ticket=++formatId;
+ byId('result').hidden=true;byId('feedback').textContent='';
+ if(!selected)return;
+ statusLine.textContent='Formatting reference…';
+ try{
+  const [style,locale]=await Promise.all([resource('styles@master/'+byId('style').value+'.csl'),resource('locales@master/locales-en-US.xml')]);
+  if(ticket!==formatId)return;
+  const item=JSON.parse(JSON.stringify({...selected,id:'source'}));
+  const engine=new module.exports.Engine({retrieveLocale:()=>locale,retrieveItem:()=>item},style,'en-US');
+  engine.setOutputFormat('html');engine.updateItems(['source']);
+  const entry=engine.makeBibliography()[1][0];
+  const doc=new DOMParser().parseFromString(entry,'text/html');
+  for(const node of [...doc.body.querySelectorAll('*')].reverse()){
+    if(!['I','B','EM','STRONG','SUP','SUB'].includes(node.tagName))node.replaceWith(...node.childNodes,document.createTextNode(node.tagName==='DIV'?' ':''));
+    else for(const attr of [...node.attributes])node.removeAttribute(attr.name);
+  }
+  byId('reference').replaceChildren(...doc.body.childNodes);
+  byId('result').hidden=false;statusLine.textContent='Reference ready. Review the details below.';
+ }catch{if(ticket===formatId)statusLine.textContent='Could not load this citation style. Check your connection and retry or select another style.'}
+}
+const fields={title:'title',container:'container-title',volume:'volume',issue:'issue',page:'page',publisher:'publisher',doi:'DOI',url:'URL'};
+function show(item){
+ selected=item;byId('matches').replaceChildren();
+ for(const [key,field] of Object.entries(fields))byId(key).value=item[field]||'';
+ byId('kind').value=item.type;
+ if(!byId('kind').value)byId('kind').value='report';
+ byId('authors').value=(item.author||[]).map(a=>a.literal||[a.family,a.given].filter(Boolean).join(', ')).join('\n');
+ ['year','month','day'].forEach((key,i)=>byId(key).value=item.issued?.['date-parts']?.[0]?.[i]||'');
+ byId('editor').open=!item.title;
+ if(item.title)format();
+ else{selected=null;statusLine.textContent='Add the page title and available author and date details below.';byId('title').focus()}
+}
+function clearResult(){
+ lookupId++;formatId++;selected=null;byId('result').hidden=true;byId('matches').replaceChildren();statusLine.textContent='';
+}
+byId('query').oninput=clearResult;
+byId('lookup').onsubmit=async e=>{
+ e.preventDefault();clearResult();const ticket=lookupId;
+ const input=byId('query').value.trim();if(!input)return;
+ statusLine.textContent='Looking up source…';
+ try{
+  let decoded=input;try{decoded=decodeURIComponent(input)}catch{}
+  const doi=decoded.match(/10\.\d{4,9}\/[^\s?#"<>]+/i)?.[0].replace(/[.,;]+$/,'');
+  const pmid=input.match(/^(?:pmid\s*:?\s*|https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/)?(\d{1,9})\/?(?:[?#].*)?$/i)?.[1];
+  let item;
+  if(doi)item=await fromDoi(doi);
+  else if(pmid){
+   const r=(await request('https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&query=EXT_ID:'+pmid+'%20AND%20SRC:MED')).resultList.result[0];
+   if(!r)throw Error();
+   item={type:'article-journal',title:r.title,author:(r.authorList?.author||[]).map(a=>a.lastName?{family:a.lastName,given:a.firstName||a.initials}:{literal:a.fullName}),issued:{'date-parts':[[Number(r.pubYear)]]},'container-title':r.journalInfo?.journal?.title,volume:r.journalInfo?.volume,issue:r.journalInfo?.issue,page:r.pageInfo,DOI:r.doi,URL:'https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/'};
+  }else if(/^https?:\/\//i.test(input))item={type:'webpage',URL:new URL(input).href};
+  else{
+   const matches=(await request('https://api.crossref.org/works?rows=5&query.bibliographic='+encodeURIComponent(input))).message.items.map(crossref).filter(x=>x.title);
+   if(ticket!==lookupId)return;
+   if(!matches.length)throw Error();
+   statusLine.textContent='Choose the matching source.';
+   for(const match of matches){
+    const button=document.createElement('button');button.textContent=[match.title,match.author[0]?.family,match.issued?.['date-parts']?.[0]?.[0],match['container-title']].filter(Boolean).join(' · ');
+    button.onclick=()=>show(match);byId('matches').append(button);
+   }
+   return;
+  }
+  if(ticket===lookupId)show(item);
+ }catch{if(ticket===lookupId){byId('manual').reset();byId('editor').open=true;statusLine.textContent='Lookup failed. Check the identifier, search by title or enter details below.'}}
+};
+byId('style').onchange=format;
+byId('example').onclick=()=>{byId('query').value='10.1016/j.array.2025.100666';byId('lookup').requestSubmit()};
+byId('manual').onsubmit=e=>{
+ e.preventDefault();clearResult();
+ const item={type:byId('kind').value};
+ for(const [key,field] of Object.entries(fields))if(byId(key).value.trim())item[field]=clean(byId(key).value);
+ item.author=byId('authors').value.split(/\n/).map(a=>a.trim()).filter(Boolean).map(a=>{
+  const [family,...rest]=a.split(',');return rest.length?{family:family.trim(),given:rest.join(',').trim()}:{literal:a};
+ });
+ const parts=['year','month','day'].map(k=>Number(byId(k).value));
+ if((parts[2]&&!parts[1])||(parts[1]&&!parts[0])||parts[2]>new Date(parts[0],parts[1],0).getDate()){statusLine.textContent='Check the publication date.';return}
+ if(parts[0])item.issued={'date-parts':[parts.filter(Boolean)]};
+ selected=item;format();
+};
+byId('copy').onclick=async()=>{
+ const ref=byId('reference');
+ try{
+  if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([ref.innerHTML],{type:'text/html'}),'text/plain':new Blob([ref.innerText],{type:'text/plain'})})]);
+  else await navigator.clipboard.writeText(ref.innerText);
+  byId('feedback').textContent='Copied.';
+ }catch{window.getSelection().selectAllChildren(ref);byId('feedback').textContent='Reference selected. Use your device’s Copy command.'}
+};
+byId('download').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([byId('reference').innerText],{type:'text/plain'}));a.download='reference.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+</script></body></html>

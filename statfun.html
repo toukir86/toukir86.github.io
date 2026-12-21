@@ -185,6 +185,9 @@ const tools=[
 ['Moving average','Smooth an ordered series using a trailing window. The chart begins at the first complete window.',[['Time series','2,4,6,8,10,12'],['Window length',3]],'Smooth series',([v,k])=>{
  const a=numbers(v);whole(k,1,a.length);let sum=0;const b=[];a.forEach((x,i)=>{sum+=x;if(i>=k)sum-=a[i-k];if(i>=k-1)b.push(sum/k)});
  draw(b.map((_,i)=>i+k),b,'Line');return 'Latest average '+round(b[b.length-1])+'\n'+b.map(round).join(', ');
+}],
+['Growth tracker','Explore compound growth with no deposits or withdrawals. Each point shows the value after a complete period.',[['Starting value',100],['Growth per period (%)',10],['Periods',3]],'Project growth',([v,r,n])=>{
+ whole(n,1,200);check(v>0&&r>=-100,'Use a positive start and a growth rate of at least −100%.');const x=seq(n+1),a=x.map(i=>v*(1+r/100)**i);check(Number.isFinite(a[n]),'Reduce the rate or duration.');draw(x,a,'Line');return 'Final value '+round(a[n])+' · Change '+round(a[n]-v);
 }]
 ];
 let active;

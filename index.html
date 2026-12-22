@@ -161,7 +161,7 @@
     </div>
 </section>
 
-<div id="research" class="research-area"><div class="container"><div class="research-kicker">Explore my work</div><div class="research-jump"><a href="#experience">Experience</a><a href="#projects">Research Projects</a><a href="#conferences">Conference Presentations</a></div></div></div>
+<div id="research" class="research-area"><div class="container"><div class="research-kicker">Explore my work</div><div class="research-jump"><a href="#experience">Experience</a><a href="#projects">Research Projects</a><a href="#conferences">Conference Presentations</a><a href="#impact">Research Impact</a></div></div></div>
 <section id="projects" class="research-area"><div class="container"><div class="research-kicker">Fieldwork &amp; statistical methods</div><h2>Research Projects</h2><div class="research-grid"><article><small>2025–26 · icddr,b</small><h3>Q-Mat in maternal health services</h3><p>How can Q-Mat be integrated into routine maternal health procedures? I developed quantitative and qualitative instruments, trained field staff and coordinated activities across facilities.</p><details><summary>Project details</summary><p>January 2025 – September 2026 · Principal investigator Dr. Sahar Raza · Funded by Global Affairs Canada.</p></details></article><article><small>2023–26 · icddr,b</small><h3>TENtrol and labour pain</h3><p>I helped prepare the ethics protocol, trained nurses and data collectors, and analysed implementation and effectiveness of transcutaneous electrical nerve stimulation (TENS).</p><details><summary>Project details</summary><p>October 2023 – March 2026 · Principal investigator Dr. Sahar Raza · Funded by Global Affairs Canada.</p></details></article><article><small>2022–23 · SUST</small><h3>Modelling multimorbidity in Sylhet</h3><p>I supervised data collection, prepared the dataset and compared frequentist, Bayesian and machine learning approaches to studying multiple chronic conditions in adults.</p><details><summary>Project details</summary><p>July 2022 – June 2023 · Principal investigator Dr. Luthful Alahi Kawsar · Funded by SUST Research Center.</p></details></article><article><small>2021–22 · SUST</small><h3>Anxiety and COVID-19 symptoms</h3><p>I developed study instruments, assessed the measurement properties of a psychological scale and analysed associations between anxiety and reported symptoms in Sylhet.</p><details><summary>Project details</summary><p>July 2021 – June 2022 · Principal investigator Dr. Luthful Alahi Kawsar · Funded by SUST Research Center.</p></details></article></div></div></section>
 <section id="experience" class="experience">
     <div class="container">
@@ -242,7 +242,38 @@
         <div class="section-header">
             <h2>Publications</h2>
         </div>
-        <div class="publications-controls">
+        <div id="impact" class="research-panel">
+<h3>Research Impact</h3>
+<label>Measure <select id="impactMeasure"><option value="papers">Publications by year</option><option value="citations">Citations by publication year</option></select></label>
+<label> Authorship <select id="impactRole"><option value="all">All roles</option><option value="first-author">First author</option><option value="co-author">Co-author</option><option value="gbd">GBD collaboration</option></select></label>
+<div id="impactChart" aria-live="polite"></div><p id="impactSource"></p>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const el=id=>document.getElementById(id);
+ function plot(){
+ const role=el('impactRole').value, cites=el('impactMeasure').value==='citations';
+ const papers=publicationData.filter(p=>role==='all'||p.authorship===role);
+ const years=new Map();let known=0,total=0;
+ for(const p of papers){
+ const y=String(p.year||'Undated'),count=citationSnapshot.counts[p.doi?.trim().toLowerCase()];
+ if(Number.isFinite(count)) known++;
+ const v=cites?count:1;
+ if(!years.has(y))years.set(y,null);
+ if(Number.isFinite(v)){years.set(y,(years.get(y)||0)+v);total+=v}
+ }
+ const chart=el('impactChart');chart.replaceChildren();
+ const max=Math.max(1,...years.values());
+ for(const [y,v] of [...years].sort()){
+ const row=document.createElement('div');row.className='research-bar';
+ const label=document.createElement('span'),bar=document.createElement('b'),num=document.createElement('span');
+ label.textContent=y;bar.style.width=100*v/max+'%';num.textContent=v===null?'—':v.toLocaleString('en-US');row.append(label,bar,num);chart.append(row)
+ }
+ el('impactSource').textContent=cites?(known?total.toLocaleString('en-US'):'No recorded')+' citations · Crossref covers '+known+' of '+papers.length+' papers as of '+citationSnapshot.date+'. Counts are grouped by the year each paper appeared, not when it was cited.':total+' publications · Portfolio records through '+citationSnapshot.date+'.';
+ }
+ el('impactMeasure').onchange=el('impactRole').onchange=plot;plot()
+});
+</script><div class="publications-controls">
             <div class="search-box">
                 <input type="text" id="publicationSearch" aria-label="Search publications" placeholder="Search by title, journal, author, or DOI&hellip;">
                 <svg class="search-icon" viewBox="0 0 24 24">

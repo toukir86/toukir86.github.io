@@ -572,14 +572,17 @@ p { color: var(--slate); }
 }
 
 .timeline {
+    --logo-width: 84px;
+    --rail: calc(var(--logo-width) / 2);
+    --indent: calc(var(--logo-width) + 1.4rem);
     position: relative;
-    padding-left: 3rem;
+    padding-left: var(--indent);
 }
 
 .timeline::before {
     content: '';
     position: absolute;
-    left: 10px;
+    left: var(--rail);
     top: 8px;
     bottom: 0;
     width: 1px;
@@ -601,17 +604,22 @@ p { color: var(--slate); }
 
 .timeline-marker {
     position: absolute;
-    left: -2.85rem;
-    top: 4px;
-    width: 22px;
-    height: 22px;
+    left: calc(var(--rail) - var(--indent));
+    transform: translateX(-50%);
+    top: 0;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
-    background: var(--white);
-    border: 2px solid var(--gold);
-    box-shadow: 0 0 0 4px rgba(201,168,76,0.1);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: cover;
+    background: white center / contain no-repeat;
+    background-origin: content-box;
+    padding: 6px;
+    border: 1px solid var(--border-mid);
+    box-shadow: var(--shadow-sm);
+}
+
+.timeline-item:is(.icddrb, .staffasia) .timeline-marker {
+    width: var(--logo-width);
+    border-radius: 12px;
 }
 
 .education-timeline .timeline-marker {
@@ -1573,8 +1581,8 @@ p { color: var(--slate); }
     .container { padding: 0 1.25rem; }
     .skills-grid { grid-template-columns: 1fr; }
     .hero-stats .container { grid-template-columns: repeat(2, 1fr); }
-    .timeline { padding-left: 2rem; }
-    .timeline-marker { left: -1.85rem; }
+    .timeline { --logo-width: 64px; --indent: calc(var(--logo-width) + .8rem); }
+    .timeline-marker { width: 42px; height: 42px; padding: 4px; }
     .about-highlights { grid-template-columns: 1fr; }
     .highlight-item { border-right: none; border-bottom: 1px solid var(--border); }
     .highlight-item:last-child { border-bottom: none; }

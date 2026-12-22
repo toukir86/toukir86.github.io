@@ -42,6 +42,18 @@
 .conference-list small{grid-row:span 2}
 .conference-list p{line-height:1.6}
 @media(max-width:700px){.conference-list li{grid-template-columns:1fr;padding:1rem}.conference-list small{grid-row:auto}}
+#about > .container { display:block }
+#about .section-header h2 { display:flex;align-items:center;gap:1.15rem;padding:0 }
+#about .section-header h2::after { position:static;flex:1;height:1px;background:linear-gradient(90deg,var(--gold),var(--border)) }
+#about .about-intro { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2rem,4vw,3.5rem);padding:0;border:0;margin-top:1.15rem }
+#about .about-intro p { margin:0;font-weight:400;line-height:1.7;text-align:justify;hyphens:auto }
+#about strong { color:var(--navy);font-weight:600 }
+@media(max-width:940px){
+  #about .about-intro { grid-template-columns:1fr;gap:.85rem }
+}
+@media(max-width:680px){
+  #about .about-intro p { text-align:left;hyphens:none;line-height:1.58 }
+}
 </style>
 </head>
 <body>
@@ -106,10 +118,8 @@
             <h2>About Me</h2>
         </div>
         <div class="about-intro">
-            <p>I am a statistician and public health researcher from Bangladesh, with a particular interest in applying statistical and epidemiological methods to address public health challenges. I currently work as a Research Officer in the Maternal and Child Health Division at icddr,b, where I collaborate with multidisciplinary teams to generate evidence that informs healthcare practices and policy.</p>
-            <p>I hold bachelor’s and master’s degrees in Statistics from Shahjalal University of Science and Technology (SUST), Sylhet. My master’s research explored the prevalence and determinants of multimorbidity among adults in Bangladesh.</p>
-            <p>My research interests span maternal and reproductive health, mental health, chronic diseases and health inequalities. I am particularly interested in population-based surveys, causal inference, spatial epidemiology and predictive modelling.</p>
-            <p>Beyond research, I enjoy mentoring aspiring researchers, sharing statistical knowledge and translating complex data into accessible and meaningful insights. My long-term goal is to contribute to more equitable and evidence-informed public health systems through rigorous quantitative research.</p>
+            <p>I’m a <strong>statistician and public health researcher</strong> from Bangladesh. As a Research Officer in the Maternal and Child Health Division at icddr,b, I work with multidisciplinary teams to inform health policy and practice. I earned my bachelor’s and master’s degrees in Statistics at Shahjalal University of Science and Technology (SUST), where my master’s research explored multimorbidity among adults in Sylhet.</p>
+            <p>My research examines <strong>inequalities in health and access to care</strong>, particularly in maternal and reproductive health, mental health and chronic disease. I’m interested in combining population surveys with causal inference, spatial epidemiology and predictive modelling. I also enjoy mentoring early-career researchers and helping them turn complex data into clear findings that can guide more equitable care.</p>
         </div>
            
     </div>

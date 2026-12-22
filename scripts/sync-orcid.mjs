@@ -119,13 +119,34 @@ try {
 } catch (error) {
   console.warn('::warning::Keeping previous citation snapshot. ' + error.message);
 }
-if (added || reclassified || snapshot) {
+// Keep prior confirmations if a record or API response is incomplete.
+let verified;
+try {
+  const prior = JSON.parse(source.match(/^const correspondingDois = (.*);$/m)[1]);
+  const matches = new Set(prior);
+  const keys = [...dois];
+  for(let i=0;i<keys.length;i+=20){
+    const batch=keys.slice(i,i+20);
+    const params=new URLSearchParams({filter:'doi:'+batch.join('|'),per_page:'25',select:'doi,authorships'});
+    const res=await fetch('https://api.openalex.org/works?'+params,{signal:AbortSignal.timeout(25000)});
+    if(!res.ok) throw Error('OpenAlex HTTP '+res.status);
+    for(const work of (await res.json()).results){
+      const key=doiKey(work.doi);
+      if(batch.includes(key) && work.authorships.some(a=>a.is_corresponding &&
+        (a.author?.orcid ? a.author.orcid.endsWith('0000-0001-5111-7055') :
+        a.author?.display_name?.trim().toLowerCase()==='syed toukir ahmed noor'))) matches.add(key);
+    }
+  }
+  if(matches.size!==prior.length) verified=[...matches];
+} catch(error){console.warn('::warning::Keeping previously confirmed corresponding authorship. '+error.message)}
+if (added || reclassified || snapshot || verified) {
   publications.sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
   const replacement = 'const publicationData = ' + JSON.stringify(publications, null, 4) + ';\n\n';
   let updated = source.slice(0, start) + replacement + source.slice(end);
   if (snapshot) {
     updated = updated.replace(/^const citationSnapshot = .*;$/m, () => 'const citationSnapshot = ' + JSON.stringify(snapshot) + ';');
   }
+  if(verified) updated=updated.replace(/^const correspondingDois = .*;$/m,()=> 'const correspondingDois = '+JSON.stringify(verified)+';');
   new vm.Script(updated);
   await fs.writeFile(path, updated, 'utf8');
 }

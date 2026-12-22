@@ -528,6 +528,8 @@ const publicationData = [
 let currentFilter = 'all';
 const citationSnapshot = {"date":"2026-12-22","counts":{"10.1002/puh2.70066":4,"10.1371/journal.pone.0334520":0,"10.1136/bmjopen-2025-104709":2,"10.1186/s12888-025-07234-z":3,"10.1186/s12887-026-06526-x":4,"10.7189/jogh.16.04101":0,"10.1155/da/9942669":17,"10.1007/s00127-026-03057-9":0,"10.1016/j.array.2025.100666":0,"10.1016/j.gloepi.2025.100223":5,"10.1371/journal.pone.0356299":0,"10.1186/s12889-026-30438-1":0,"10.1136/bmjgh-2026-023742":3,"10.1155/ghe3/2909466":2,"10.1002/puh2.70461":0,"10.1016/s0140-6736(25)00355-1":1363,"10.1016/s0140-6736(25)01917-8":789,"10.1016/s0140-6736(25)01635-6":560,"10.1016/j.xjmad.2025.100108":1,"10.1016/s0140-6736(25)01330-3":268,"10.1016/s0140-6736(25)01037-2":165,"10.1016/s0140-6736(25)00397-6":556,"10.1016/s0140-6736(25)01637-x":1266,"10.1038/s41591-025-03624-8":66,"10.1186/s12874-024-02454-5":152,"10.1111/cea.70024":8,"10.1007/s00737-025-01564-3":33,"10.7189/jogh.15.04020":8,"10.1016/s2214-109x(25)00356-0":319,"10.1016/s2214-109x(25)00143-3":86,"10.3390/ijerph192315638":34,"10.1016/s1473-3099(24)00691-1":273,"10.1016/s2468-2667(25)00009-x":77,"10.1016/s0140-6736(24)00685-8":1139,"10.1016/s0140-6736(24)02246-3":60,"10.1016/s2352-3018(24)00212-1":216,"10.22207/jpam.16.spl1.16":18,"10.1016/s0140-6736(24)02840-x":146,"10.1016/s2468-2667(24)00166-x":159,"10.1016/s0140-6736(24)01446-6":158,"10.1016/s2213-2600(25)00003-7":299,"10.1016/s0140-6736(24)01548-4":367,"10.1016/s1474-4422(24)00369-7":2171}};
 
+const correspondingDois = ["10.1007/s00127-026-03057-9","10.1136/bmjopen-2025-104709","10.1371/journal.pone.0356299","10.1136/bmjgh-2026-023742","10.1186/s12889-026-30438-1","10.1016/j.array.2025.100666","10.1155/da/9942669","10.1186/s12888-025-07234-z","10.1016/j.gloepi.2025.100223"];
+const isCorresponding = p => correspondingDois.includes(p.doi?.trim().toLowerCase());
 function setupPublicationDashboard() {
     const controls = document.querySelector('.publications-controls');
     const buttons = controls.querySelector('.filter-buttons').cloneNode(true);
@@ -555,9 +557,23 @@ function setupPublicationDashboard() {
     citations.title = 'Toggle most cited first';
     citations.innerHTML = '<strong>' + (values.length ? total.toLocaleString('en-US') : '—') + '</strong>Crossref citations';
     buttons.append(citations);
+    const ranked = [...values].sort((a,b)=>b-a);
+    const h = ranked.filter((n,i)=>n>=i+1).length;
+    for (const [label,value] of [['h-index',h],['i10-index',ranked.filter(n=>n>=10).length]]) {
+        const stat=document.createElement('div');
+        stat.className='index-stat';
+        stat.innerHTML='<strong>'+(ranked.length?value:'—')+'</strong>'+label;
+        buttons.append(stat);
+    }
+    const corresponding=document.createElement('button');
+    corresponding.type='button';
+    corresponding.className='filter-btn';
+    corresponding.dataset.filter='corresponding';
+    corresponding.innerHTML='<strong>'+publicationData.filter(isCorresponding).length+'</strong>Corresponding author';
+    buttons.append(corresponding);
     const note = document.createElement('p');
     note.className = 'metrics-note';
-    note.textContent = 'Crossref covers ' + values.length + ' of ' + publicationData.length + ' records · Updated ' + citationSnapshot.date + '. Select citations to sort.';
+    note.textContent = 'Crossref covers ' + values.length + ' of ' + publicationData.length + ' records · Updated ' + citationSnapshot.date + '. Select citations to sort. Both indices use Crossref counts for listed DOIs. Corresponding authorship includes confirmed OpenAlex records and may be incomplete.';
     buttons.after(note);
     const status = document.createElement('p');
     status.id = 'publication-status';
@@ -619,7 +635,7 @@ function filterPublications() {
             pub.journal.toLowerCase().includes(searchTerm) ||
             pub.authors.replace(/<[^>]*>/g, '').toLowerCase().includes(searchTerm) ||
             pub.doi?.toLowerCase().includes(searchTerm);
-        const matchesFilter = currentFilter === 'all' || pub.authorship === currentFilter;
+        const matchesFilter = currentFilter === 'all' || pub.authorship === currentFilter || (currentFilter === 'corresponding' && isCorresponding(pub));
         return matchesSearch && matchesFilter;
     });
 
@@ -635,6 +651,23 @@ function filterPublications() {
 }
 
 function displayFilteredPublications(filtered) {
+    const toggle=document.getElementById('showPapers');
+    if(toggle){
+        toggle.hidden=filtered.length<=5;
+        let expanded=false;
+        function display(){
+            toggle.setAttribute('aria-expanded',String(expanded));
+            toggle.textContent=expanded?'Show fewer publications':'Show all '+filtered.length+' publications';
+            publicationsList.innerHTML=(expanded?filtered:filtered.slice(0,5)).map(pub=>createPublicationHTML(pub)).join('');
+            attachPublicationAnimations();
+            refreshDimensionsBadges();
+        }
+        toggle.onclick=()=>{
+            expanded=!expanded;display();
+            if(!expanded) document.getElementById('publications').scrollIntoView();
+        };
+        if(filtered.length){display();return}
+    }
     if (!publicationsList) return;
 
     if (filtered.length === 0) {

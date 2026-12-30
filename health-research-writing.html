@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health Research Writing | Syed Toukir Ahmed Noor</title>
+<meta name="description" content="A free skill for Claude and Codex to plan health research papers, check statistical claims and respond to reviewers.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fcfaf6;color:#10263c;font:17px/1.6 system-ui}main,header{padding:2rem max(6vw,(100vw - 960px)/2)}header{background:#10263c;color:white;padding-bottom:3rem}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2.6rem,6vw,4.6rem);margin:2rem 0 1rem}h2{font-size:2rem}p{max-width:65ch}a{color:#12665c;text-underline-offset:4px}header a{color:#f4cd80}nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:2rem}nav a:first-child{background:#f4cd80;color:#10263c;padding:.65rem 1rem;border-radius:6px;text-decoration:none;font-weight:650}code{overflow-wrap:anywhere}pre{padding:1rem;white-space:pre-wrap;background:#e4efed;border-left:4px solid #12665c}img{width:100%;border-radius:12px}footer{margin-top:2rem;border-top:1px solid #cabfa9;font-size:.94rem}
+</style></head><body><header><a href="./#software">← Software &amp; Open Source</a>
+<h1>Health Research Writing</h1><p>Use Claude or Codex to turn a study question into an analysis plan, check a manuscript against its tables or prepare a reviewer response.</p>
+<nav><a href="https://raw.githubusercontent.com/toukir86/health-research-writing/v1.0.0/dist/health-research-writing.zip" download>Download skill ZIP ↓</a><a href="https://github.com/toukir86/health-research-writing/releases/tag/v1.0.0">Release v1.0.0</a><a href="https://github.com/toukir86/health-research-writing">GitHub</a></nav></header>
+<main><h2>Check the numbers behind a sentence</h2>
+<img width="900" style="height:auto" src="https://raw.githubusercontent.com/toukir86/health-research-writing/v1.0.0/assets/demo.gif" alt="Fictional survey example. Forty of 200 is 20% unweighted. The weighted estimate of 24% needs a separate label.">
+<p><a href="https://github.com/toukir86/health-research-writing/blob/main/examples.md">Read three worked examples</a> · <a href="https://github.com/toukir86/health-research-writing/blob/main/references/workshop.md">Explore the 12 lessons</a></p>
+<h2>Install the skill</h2><p>For Claude with custom skills enabled, upload the ZIP above. For Claude Code and Codex, run this in your project with Node.js installed.</p>
+<pre><code>npx skills add toukir86/health-research-writing -a claude-code codex</code></pre>
+<h2>Try a manuscript check</h2><p>Use <code>$health-research-writing</code> in Codex or <code>/health-research-writing</code> in Claude Code, followed by this prompt.</p>
+<blockquote>Compare my abstract with Table 2. Flag any mismatch in the sample size, reference group or confidence interval. Suggest a corrected sentence for each.</blockquote>
+<p>Use de-identified examples and follow your journal’s confidentiality rules. Check all conclusions against the underlying evidence.</p>
+<footer><p>I adapted <a href="https://ehsanx.github.io/Scientific-Writing-for-Health-Research/">Scientific Writing for Health Research</a> by Ehsan Karim, Dahn Jeong and Fardowsa Yusuf into writing workflows with new examples and checks. Both works use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></footer></main></body></html>
